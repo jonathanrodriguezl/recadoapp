@@ -19,7 +19,11 @@ recadoapp/
 │   │   ├── colecciones/
 │   │   │   ├── Users.ts           auth estándar de Payload
 │   │   │   ├── Reflections.ts     campos, versiones con drafts y hook de publicación
-│   │   │   └── Subscribers.ts     email único + active
+│   │   │   ├── Subscribers.ts     email único + active + origen (source/sourceSlug)
+│   │   │   └── Visits.ts          clics y visitas por red (tracking propio)
+│   │   ├── origen.ts              redes, orígenes y deducción por referrer
+│   │   ├── compartir.ts           enlaces /r/{slug}/{red} y UTM
+│   │   ├── estadisticas.ts        agregados por red y por reflexión
 │   │   ├── ia.ts                  JSON Schema + prompt de pulido + validador
 │   │   ├── publicacion.ts         newsletter (Resend) + webhook social
 │   │   ├── correo.ts              plantilla HTML del correo
@@ -31,21 +35,25 @@ recadoapp/
 │   │   ├── pulir.ts               llamada a Gemini (Interactions API + Structured Outputs)
 │   │   └── suscribir.ts           alta idempotente de suscriptores
 │   ├── vistas/
-│   │   ├── escribir/              Editor.tsx, PanelIA.tsx, Iconos.tsx, tipos.ts
-│   │   └── publico/               FormularioSuscripcion.tsx
+│   │   ├── escribir/              Editor.tsx, PanelIA.tsx, PanelCompartir.tsx, Iconos.tsx, tipos.ts
+│   │   ├── publico/               FormularioSuscripcion.tsx, RegistrarVisita.tsx
+│   │   └── admin/                 BotonEditor.tsx (accesos a /escribir desde el admin)
 │   └── app/
 │       ├── (frontend)/
 │       │   ├── layout.tsx         fuentes, tema claro/oscuro, globals.css
 │       │   ├── globals.css        tokens de color + estilos .markdown
 │       │   ├── escribir/page.tsx  ruta protegida (redirige a /admin/login)
+│       │   ├── estadisticas/page.tsx  visitas, clics y suscriptores por red (protegida)
 │       │   └── (sitio)/
 │       │       ├── layout.tsx     encabezado y pie con formulario de suscripción
 │       │       ├── page.tsx       portada cronológica
 │       │       └── reflexion/[slug]/page.tsx
 │       ├── (payload)/             admin, REST (/api/...) y GraphQL de Payload
+│       ├── r/[slug]/[red]/route.ts  enlace de compartir: registra clic, cookie y redirige con UTM
 │       └── api/
 │           ├── ai/polish/route.ts POST /api/ai/polish (solo autenticado)
-│           └── subscribe/route.ts POST /api/subscribe
+│           ├── subscribe/route.ts POST /api/subscribe (atribuye origen por cookie)
+│           └── track/route.ts     POST /api/track (visita de página, una por sesión)
 └── tests/modelos.test.ts
 ```
 
@@ -95,6 +103,10 @@ recadoapp/
   }
 }
 ```
+
+- **Compartir con seguimiento**: en el editor, «Compartir» (también se abre al publicar) deja elegir red (LinkedIn, X, Instagram, Facebook, Threads), ver el copy y el enlace medido `https://recadoapp.vercel.app/r/{slug}/{red}`, y copiar «texto + enlace» o solo el enlace. Ese enlace registra el clic en `visits`, deja la cookie `recado_origen` (30 días) y redirige a `/reflexion/{slug}?utm_source={red}&utm_medium=social&utm_campaign={slug}`.
+- **Tracking propio** (sin cookies de terceros): `RegistrarVisita` registra una visita por sesión vía `POST /api/track`; el origen sale de `utm_source`, de la cookie de primer toque o del referrer. Al suscribirse, `/api/subscribe` guarda `source` y `sourceSlug` del suscriptor.
+- **Estadísticas**: `/estadisticas` (protegida, mismo login que `/escribir`) muestra visitas, clics y suscriptores activos por red y por reflexión. En el admin de Payload hay un botón «Abrir editor con IA» y un acceso «Editor con IA» en la navegación que llevan a `/escribir`.
 
 ## Comandos
 

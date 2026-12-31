@@ -93,6 +93,25 @@ export function IconoCerrar(props: SVGProps<SVGSVGElement>) {
   )
 }
 
+export function IconoCompartir(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Base {...props}>
+      <circle cx="18" cy="5" r="2.5" />
+      <circle cx="6" cy="12" r="2.5" />
+      <circle cx="18" cy="19" r="2.5" />
+      <path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4" />
+    </Base>
+  )
+}
+
+export function IconoEstadisticas(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Base {...props}>
+      <path d="M4 20v-9M10 20V5M16 20v-6M21 20H3" />
+    </Base>
+  )
+}
+
 export function IconoCopiar(props: SVGProps<SVGSVGElement>) {
   return (
     <Base {...props}>

@@ -29,5 +29,12 @@ export default async function EscribirPage() {
     user,
   })
 
-  return <Editor iniciales={docs.map(aReflexion)} />
+  const urlSitio = (
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : 'http://localhost:3000')
+  ).replace(/\/+$/, '')
+
+  return <Editor iniciales={docs.map(aReflexion)} urlSitio={urlSitio} />
 }

@@ -9,11 +9,14 @@ import {
   type CopiasRedes,
   type Reflexion,
 } from './tipos'
+import { PanelCompartir } from './PanelCompartir'
 import { PanelIA } from './PanelIA'
 import {
   IconoBuscar,
   IconoChispa,
   IconoCheck,
+  IconoCompartir,
+  IconoEstadisticas,
   IconoLuna,
   IconoMas,
   IconoPanel,
@@ -48,7 +51,7 @@ function fechaLista(iso: string): string {
 
 const esperar = (ms: number) => new Promise<void>((resolver) => setTimeout(resolver, ms))
 
-export function Editor({ iniciales }: { iniciales: Reflexion[] }) {
+export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSitio: string }) {
   const primera = iniciales[0]
 
   const [reflexiones, setReflexiones] = useState<Reflexion[]>(iniciales)
@@ -68,6 +71,7 @@ export function Editor({ iniciales }: { iniciales: Reflexion[] }) {
 
   const [propuesta, setPropuesta] = useState<PropuestaPulido | null>(null)
   const [panelAbierto, setPanelAbierto] = useState(false)
+  const [panelCompartir, setPanelCompartir] = useState(false)
   const [cargandoIA, setCargandoIA] = useState(false)
   const [aprobando, setAprobando] = useState(false)
   const [publicando, setPublicando] = useState(false)
@@ -236,6 +240,7 @@ export function Editor({ iniciales }: { iniciales: Reflexion[] }) {
       setSlug(r.slug)
       setPropuesta(null)
       setPanelAbierto(false)
+      setPanelCompartir(false)
       setErrorIA(null)
       setAviso(null)
       setGuardado('limpio')
@@ -261,6 +266,7 @@ export function Editor({ iniciales }: { iniciales: Reflexion[] }) {
       setSlug('')
       setPropuesta(null)
       setPanelAbierto(false)
+      setPanelCompartir(false)
       setErrorIA(null)
       setAviso(null)
       setGuardado('limpio')
@@ -297,6 +303,7 @@ export function Editor({ iniciales }: { iniciales: Reflexion[] }) {
       }
 
       setPropuesta({ polished: datos.polished, socialCopies: datos.socialCopies })
+      setPanelCompartir(false)
       setPanelAbierto(true)
     } catch (error) {
       setErrorIA(error instanceof Error ? error.message : 'No se pudo pulir el texto.')
@@ -386,11 +393,18 @@ export function Editor({ iniciales }: { iniciales: Reflexion[] }) {
         }),
       )
       setAviso('Publicada. Se disparó la newsletter y el webhook de redes.')
+      setPanelAbierto(false)
+      setPanelCompartir(true)
     } catch (error) {
       setAviso(error instanceof Error ? error.message : 'No se pudo publicar.')
     } finally {
       setPublicando(false)
     }
+  }
+
+  function abrirCompartir() {
+    setPanelAbierto(false)
+    setPanelCompartir(true)
   }
 
   function alternarSidebar() {
@@ -419,47 +433,69 @@ export function Editor({ iniciales }: { iniciales: Reflexion[] }) {
 
   return (
     <div className="flex h-dvh flex-col bg-fondo text-texto">
-      <header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-borde px-2 sm:px-3">
-        <div className="flex min-w-0 items-center gap-1">
-          <button
-            type="button"
-            onClick={alternarSidebar}
-            aria-label="Mostrar u ocultar la lista"
-            className="rounded-md p-2 text-tenue hover:bg-realce hover:text-texto"
-          >
-            <IconoPanel />
-          </button>
+      <header className="shrink-0 border-b border-borde">
+        <div className="flex h-11 items-center justify-between gap-2 px-2 sm:px-3">
+          <div className="flex min-w-0 items-center gap-1">
+            <button
+              type="button"
+              onClick={alternarSidebar}
+              aria-label="Mostrar u ocultar la lista"
+              className="rounded-md p-2 text-tenue hover:bg-realce hover:text-texto"
+            >
+              <IconoPanel />
+            </button>
 
-          <span className="hidden text-xs text-tenue sm:inline">
-            {publicada ? 'Publicada' : id === null ? 'Nueva' : 'Borrador'}
-          </span>
+            <span className="text-xs text-tenue">
+              {publicada ? 'Publicada' : id === null ? 'Nueva' : 'Borrador'}
+            </span>
 
-          {guardado === 'guardando' && (
-            <span className="text-xs text-tenue">Guardando…</span>
-          )}
-          {guardado === 'guardado' && <span className="text-xs text-tenue">Guardado</span>}
-          {guardado === 'error' && (
-            <span className="text-xs text-red-500">No se pudo guardar</span>
-          )}
+            {guardado === 'guardando' && (
+              <span className="text-xs text-tenue">Guardando…</span>
+            )}
+            {guardado === 'guardado' && <span className="text-xs text-tenue">Guardado</span>}
+            {guardado === 'error' && (
+              <span className="text-xs text-red-500">No se pudo guardar</span>
+            )}
 
-          {publicada && slug && (
             <a
-              href={`/reflexion/${slug}`}
+              href="/estadisticas"
               target="_blank"
               rel="noreferrer"
-              className="hidden truncate text-xs text-tenue underline underline-offset-2 hover:text-texto lg:inline"
+              className="ml-1 inline-flex shrink-0 items-center gap-1 text-xs text-tenue underline underline-offset-2 hover:text-texto"
             >
-              Ver publicada
+              <IconoEstadisticas width={14} height={14} />
+              Estadísticas
             </a>
-          )}
+
+            {publicada && slug && (
+              <a
+                href={`/reflexion/${slug}`}
+                target="_blank"
+                rel="noreferrer"
+                className="hidden truncate text-xs text-tenue underline underline-offset-2 hover:text-texto sm:inline"
+              >
+                Ver publicada
+              </a>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={alternarTema}
+            aria-label="Cambiar entre modo claro y oscuro"
+            className="rounded-md p-2 text-tenue hover:bg-realce hover:text-texto"
+          >
+            <IconoSol className="hidden dark:block" />
+            <IconoLuna className="dark:hidden" />
+          </button>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex items-center gap-1.5 overflow-x-auto border-t border-borde px-2 py-1.5 sm:px-3">
           <button
             type="button"
             onClick={() => void pulirConIA()}
             disabled={cargandoIA || publicando}
-            className="inline-flex items-center gap-1.5 rounded-full border border-borde px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-realce disabled:opacity-50"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-borde px-3 py-1.5 text-xs font-medium transition-colors hover:bg-realce disabled:opacity-50"
           >
             <IconoChispa width={15} height={15} />
             {cargandoIA ? 'Puliendo…' : 'Pulir con IA'}
@@ -470,7 +506,7 @@ export function Editor({ iniciales }: { iniciales: Reflexion[] }) {
             onClick={() => void aprobarCambios()}
             disabled={!propuesta || aprobando || publicando}
             title={propuesta ? 'Reemplazar el borrador y guardar los copys' : 'Primero pídele una propuesta a la IA'}
-            className="hidden items-center gap-1.5 rounded-full border border-borde px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-realce disabled:opacity-40 sm:inline-flex"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-borde px-3 py-1.5 text-xs font-medium transition-colors hover:bg-realce disabled:opacity-40"
           >
             <IconoCheck width={15} height={15} />
             {aprobando ? 'Guardando…' : 'Aprobar cambios'}
@@ -478,22 +514,21 @@ export function Editor({ iniciales }: { iniciales: Reflexion[] }) {
 
           <button
             type="button"
-            onClick={() => void publicar()}
-            disabled={publicando || aprobando || cargandoIA}
-            className="inline-flex items-center gap-1.5 rounded-full bg-texto px-3 py-1.5 text-xs font-medium text-fondo transition-opacity hover:opacity-90 disabled:opacity-50"
+            onClick={abrirCompartir}
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-borde px-3 py-1.5 text-xs font-medium transition-colors hover:bg-realce"
           >
-            <IconoPublicar width={15} height={15} />
-            {publicando ? 'Publicando…' : 'Aprobar y Publicar'}
+            <IconoCompartir width={15} height={15} />
+            Compartir
           </button>
 
           <button
             type="button"
-            onClick={alternarTema}
-            aria-label="Cambiar entre modo claro y oscuro"
-            className="rounded-md p-2 text-tenue hover:bg-realce hover:text-texto"
+            onClick={() => void publicar()}
+            disabled={publicando || aprobando || cargandoIA}
+            className="ml-auto inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-texto px-3 py-1.5 text-xs font-medium text-fondo transition-opacity hover:opacity-90 disabled:opacity-50"
           >
-            <IconoSol className="hidden dark:block" />
-            <IconoLuna className="dark:hidden" />
+            <IconoPublicar width={15} height={15} />
+            {publicando ? 'Publicando…' : 'Aprobar y Publicar'}
           </button>
         </div>
       </header>
@@ -621,7 +656,7 @@ export function Editor({ iniciales }: { iniciales: Reflexion[] }) {
           </div>
         </main>
 
-        {panelAbierto && propuesta && (
+        {panelAbierto && propuesta ? (
           <PanelIA
             antes={{ titulo, contenido }}
             propuesta={propuesta}
@@ -629,7 +664,15 @@ export function Editor({ iniciales }: { iniciales: Reflexion[] }) {
             onCerrar={() => setPanelAbierto(false)}
             onAprobar={() => void aprobarCambios()}
           />
-        )}
+        ) : panelCompartir ? (
+          <PanelCompartir
+            slug={slug}
+            publicada={publicada}
+            copias={copias}
+            urlSitio={urlSitio}
+            onCerrar={() => setPanelCompartir(false)}
+          />
+        ) : null}
       </div>
     </div>
   )

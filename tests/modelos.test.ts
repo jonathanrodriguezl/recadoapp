@@ -1,7 +1,18 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import {
+  enlaceArticuloConUtm,
+  enlaceSeguimiento,
+  textoParaCompartir,
+} from '../src/modelos/compartir.ts'
+import { agregarEstadisticas } from '../src/modelos/estadisticas.ts'
 import { revisarPulido } from '../src/modelos/ia.ts'
 import { renderizarMarkdown, textoPlano } from '../src/modelos/markdown.ts'
+import {
+  esRed,
+  normalizarOrigen,
+  origenDesdeReferrer,
+} from '../src/modelos/origen.ts'
 import { slugificar } from '../src/modelos/slug.ts'
 
 test('slugificar quita tildes, signos y mayúsculas', () => {
@@ -70,6 +81,61 @@ test('renderizarMarkdown solo convierte enlaces http(s)', () => {
     /<a href="https:\/\/ejemplo\.com" target="_blank" rel="noopener noreferrer nofollow">web<\/a>/,
   )
   assert.ok(!renderizarMarkdown('[malo](javascript:alert(1))').includes('<a '))
+})
+
+test('origen: valida redes, normaliza y deduce desde el referrer', () => {
+  assert.equal(esRed('linkedin'), true)
+  assert.equal(esRed('directo'), false)
+  assert.equal(normalizarOrigen('x'), 'x')
+  assert.equal(normalizarOrigen('cualquier-cosa'), 'directo')
+  assert.equal(origenDesdeReferrer(''), null)
+  assert.equal(origenDesdeReferrer('https://www.linkedin.com/feed/'), 'linkedin')
+  assert.equal(origenDesdeReferrer('https://t.co/abc'), 'referido')
+  assert.equal(origenDesdeReferrer('https://x.com/estado/1'), 'x')
+  assert.equal(origenDesdeReferrer('https://www.threads.net/@alguien'), 'threads')
+  assert.equal(origenDesdeReferrer('https://recadoapp.vercel.app/reflexion/x', 'recadoapp.vercel.app'), null)
+})
+
+test('compartir: enlaces con seguimiento y UTM por red', () => {
+  assert.equal(
+    enlaceSeguimiento('https://recadoapp.vercel.app/', 'mi-nota', 'linkedin'),
+    'https://recadoapp.vercel.app/r/mi-nota/linkedin',
+  )
+  assert.equal(
+    enlaceArticuloConUtm('https://recadoapp.vercel.app', 'mi-nota', 'x'),
+    'https://recadoapp.vercel.app/reflexion/mi-nota?utm_source=x&utm_medium=social&utm_campaign=mi-nota',
+  )
+  assert.equal(
+    enlaceArticuloConUtm('https://recadoapp.vercel.app', 'mi-nota', 'directo'),
+    'https://recadoapp.vercel.app/reflexion/mi-nota',
+  )
+  assert.equal(
+    textoParaCompartir('Hola mundo', 'https://recadoapp.vercel.app/r/mi-nota/x'),
+    'Hola mundo\n\nhttps://recadoapp.vercel.app/r/mi-nota/x',
+  )
+})
+
+test('estadisticas: suma visitas, clics y suscriptores activos por red y reflexión', () => {
+  const resumen = agregarEstadisticas(
+    [
+      { tipo: 'clic', red: 'linkedin', slug: 'nota-a' },
+      { tipo: 'pagina', red: 'linkedin', slug: 'nota-a' },
+      { tipo: 'pagina', red: 'x', slug: 'nota-b' },
+      { tipo: 'pagina', red: 'raro', slug: 'nota-b' },
+    ],
+    [
+      { active: true, source: 'linkedin', sourceSlug: 'nota-a' },
+      { active: true, source: 'directo' },
+      { active: false, source: 'x', sourceSlug: 'nota-b' },
+    ],
+  )
+  assert.deepEqual(resumen.totales, { paginas: 3, clics: 1, suscriptores: 2 })
+  const linkedin = resumen.porRed.find((f) => f.origen === 'linkedin')
+  assert.deepEqual(linkedin, { origen: 'linkedin', paginas: 1, clics: 1, suscriptores: 1 })
+  const directo = resumen.porRed.find((f) => f.origen === 'directo')
+  assert.deepEqual(directo, { origen: 'directo', paginas: 1, clics: 0, suscriptores: 1 })
+  const notaA = resumen.porReflexion.find((f) => f.slug === 'nota-a')
+  assert.deepEqual(notaA, { slug: 'nota-a', paginas: 1, clics: 1, suscriptores: 1 })
 })
 
 test('textoPlano limpia marcas de markdown para extractos', () => {

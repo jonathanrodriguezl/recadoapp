@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { OPCIONES_ORIGEN } from '../origen'
 
 export const Subscribers: CollectionConfig = {
   slug: 'subscribers',
@@ -30,6 +31,21 @@ export const Subscribers: CollectionConfig = {
       label: 'Activo',
       defaultValue: true,
       index: true,
+    },
+    {
+      name: 'source',
+      type: 'select',
+      label: 'Origen',
+      defaultValue: 'directo',
+      index: true,
+      options: OPCIONES_ORIGEN,
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'sourceSlug',
+      type: 'text',
+      label: 'Reflexión de origen (slug)',
+      admin: { position: 'sidebar' },
     },
   ],
 }

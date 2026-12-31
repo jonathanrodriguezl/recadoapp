@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url'
 import { Reflections } from './modelos/colecciones/Reflections'
 import { Subscribers } from './modelos/colecciones/Subscribers'
 import { Users } from './modelos/colecciones/Users'
+import { Visits } from './modelos/colecciones/Visits'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -47,8 +48,13 @@ export default buildConfig({
     meta: {
       titleSuffix: '· Reflexiones',
     },
+    components: {
+      // JRL: el admin de Payload no trae los botones de IA; estos accesos llevan al editor /escribir
+      beforeDashboard: ['/vistas/admin/BotonEditor#BotonEditor'],
+      afterNavLinks: ['/vistas/admin/BotonEditor#EnlaceEditor'],
+    },
   },
-  collections: [Users, Reflections, Subscribers],
+  collections: [Users, Reflections, Subscribers, Visits],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET ?? '',
   typescript: {

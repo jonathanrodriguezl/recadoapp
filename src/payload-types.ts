@@ -70,6 +70,7 @@ export interface Config {
     users: User;
     reflections: Reflection;
     subscribers: Subscriber;
+    visits: Visit;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -80,6 +81,7 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     reflections: ReflectionsSelect<false> | ReflectionsSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
+    visits: VisitsSelect<false> | VisitsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -180,6 +182,21 @@ export interface Subscriber {
   id: number;
   email: string;
   active?: boolean | null;
+  source?: ('linkedin' | 'x' | 'instagram' | 'facebook' | 'threads' | 'directo' | 'referido' | 'otro') | null;
+  sourceSlug?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "visits".
+ */
+export interface Visit {
+  id: number;
+  tipo: 'pagina' | 'clic';
+  red: 'linkedin' | 'x' | 'instagram' | 'facebook' | 'threads' | 'directo' | 'referido' | 'otro';
+  slug: string;
+  referrer?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -218,6 +235,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'subscribers';
         value: number | Subscriber;
+      } | null)
+    | ({
+        relationTo: 'visits';
+        value: number | Visit;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -313,6 +334,20 @@ export interface ReflectionsSelect<T extends boolean = true> {
 export interface SubscribersSelect<T extends boolean = true> {
   email?: T;
   active?: T;
+  source?: T;
+  sourceSlug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "visits_select".
+ */
+export interface VisitsSelect<T extends boolean = true> {
+  tipo?: T;
+  red?: T;
+  slug?: T;
+  referrer?: T;
   updatedAt?: T;
   createdAt?: T;
 }

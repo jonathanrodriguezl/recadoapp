@@ -7,6 +7,7 @@ import { buscarPublicadaPorSlug } from '@/modelos/consulta'
 import { formatearFecha } from '@/modelos/fecha'
 import { renderizarMarkdown, textoPlano } from '@/modelos/markdown'
 import { FormularioSuscripcion } from '@/vistas/publico/FormularioSuscripcion'
+import { RegistrarVisita } from '@/vistas/publico/RegistrarVisita'
 
 export const dynamic = 'force-dynamic'
 
@@ -36,6 +37,8 @@ export default async function ReflexionPage({ params }: Props) {
 
   return (
     <article>
+      <RegistrarVisita slug={reflexion.slug} />
+
       <Link
         href="/"
         className="text-sm text-tenue underline underline-offset-4 hover:text-texto"
