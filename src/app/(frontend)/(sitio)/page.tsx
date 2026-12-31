@@ -1,7 +1,7 @@
 import config from '@payload-config'
 import Link from 'next/link'
 import { getPayload } from 'payload'
-import { listarPublicadas } from '@/modelos/consulta'
+import { listarPublicadas, obtenerSitio } from '@/modelos/consulta'
 import { formatearFecha } from '@/modelos/fecha'
 import { textoPlano } from '@/modelos/markdown'
 import { FormularioSuscripcion } from '@/vistas/publico/FormularioSuscripcion'
@@ -10,17 +10,18 @@ export const dynamic = 'force-dynamic'
 
 export default async function InicioPage() {
   const payload = await getPayload({ config })
-  const reflexiones = await listarPublicadas(payload)
+  const [reflexiones, sitio] = await Promise.all([
+    listarPublicadas(payload),
+    obtenerSitio(payload),
+  ])
 
   return (
     <div>
       <section className="border-b border-borde pb-10">
         <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
-          Reflexiones diarias
+          {sitio.titulo}
         </h1>
-        <p className="mt-3 max-w-lg text-tenue">
-          Una idea al día, escrita sin prisa. Déjame tu correo y te llega directo.
-        </p>
+        <p className="mt-3 max-w-lg text-tenue">{sitio.bajada}</p>
         <FormularioSuscripcion className="mt-6" />
       </section>
 

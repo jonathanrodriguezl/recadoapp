@@ -23,6 +23,7 @@ recadoapp/
 │   │   │   ├── Visits.ts          clics y visitas por red (tracking propio)
 │   │   │   └── Eventos.ts         próximos eventos del panel izquierdo
 │   │   ├── globales/Perfil.ts     foto, nombre, frase, bio y enlace del autor
+│   │   ├── globales/Sitio.ts      título del sitio y bajada configurables
 │   │   ├── origen.ts              redes, orígenes y deducción por referrer
 │   │   ├── compartir.ts           enlaces /r/{slug}/{red} y UTM
 │   │   ├── estadisticas.ts        agregados por red y por reflexión
@@ -108,6 +109,7 @@ recadoapp/
 
 - **Compartir con seguimiento**: en el editor, «Compartir» (también se abre al publicar) deja elegir red (LinkedIn, X, Instagram, Facebook, Threads), ver el copy y el enlace medido `https://recadoapp.vercel.app/r/{slug}/{red}`, y copiar «texto + enlace» o solo el enlace. Ese enlace registra el clic en `visits`, deja la cookie `recado_origen` (30 días) y redirige a `/reflexion/{slug}?utm_source={red}&utm_medium=social&utm_campaign={slug}`.
 - **Tracking propio** (sin cookies de terceros): `RegistrarVisita` registra una visita por sesión vía `POST /api/track`; el origen sale de `utm_source`, de la cookie de primer toque o del referrer. Al suscribirse, `/api/subscribe` guarda `source` y `sourceSlug` del suscriptor.
+- **Título y portada**: `/admin/globals/sitio` permite cambiar el título del sitio (cabecera, portada, pie y pestañas del navegador, con el artículo como «Título · Nombre») y la bajada que se usa en portada, pie y descripción para buscadores. Por defecto: «Reflexiones».
 - **Panel del autor**: el sitio público muestra a la izquierda en escritorio (y debajo del contenido en móvil) la foto, nombre, frase, perfil y próximos eventos. Se editan en `/admin/globals/perfil` y `/admin/collections/eventos`; la foto se sube desde el admin, se optimiza a 512 px en el navegador y se guarda en la base (campo con máximo de 500 000 caracteres; también acepta una URL https). Los eventos muestran solo los activos con fecha futura, ordenados por fecha.
 - **Navegación**: el editor y las estadísticas comparten pestañas superiores (Panel · Escribir · Estadísticas · Ver sitio) con la sección activa marcada; el admin de Payload suma accesos a Editor con IA, Estadísticas y Ver sitio.
 - **Estadísticas**: `/estadisticas` (protegida, mismo login que `/escribir`) muestra visitas, clics y suscriptores activos por red y por reflexión. En el admin de Payload hay un botón «Abrir editor con IA» y un acceso «Editor con IA» en la navegación que llevan a `/escribir`.

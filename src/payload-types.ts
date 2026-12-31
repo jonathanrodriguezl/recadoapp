@@ -95,9 +95,11 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     perfil: Perfil;
+    sitio: Sitio;
   };
   globalsSelect: {
     perfil: PerfilSelect<false> | PerfilSelect<true>;
+    sitio: SitioSelect<false> | SitioSelect<true>;
   };
   locale: null;
   widgets: {
@@ -464,6 +466,25 @@ export interface Perfil {
   createdAt?: string | null;
 }
 /**
+ * Nombre del sitio (titular) y bajada que aparecen en la cabecera, la portada, el pie y las pestañas del navegador.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sitio".
+ */
+export interface Sitio {
+  id: number;
+  /**
+   * El nombre que quieras: aparece en la cabecera, la portada y el título de las pestañas.
+   */
+  titulo: string;
+  /**
+   * Frase que acompaña el título en la portada, el pie y la descripción para buscadores.
+   */
+  bajada?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "perfil_select".
  */
@@ -473,6 +494,17 @@ export interface PerfilSelect<T extends boolean = true> {
   bio?: T;
   foto?: T;
   enlace?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sitio_select".
+ */
+export interface SitioSelect<T extends boolean = true> {
+  titulo?: T;
+  bajada?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

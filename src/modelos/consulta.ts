@@ -58,6 +58,37 @@ export async function buscarPublicadaPorSlug(
   return docs.length > 0 ? aLectura(docs[0]) : null
 }
 
+export interface SitioPublico {
+  titulo: string
+  bajada: string
+}
+
+const TITULO_SITIO_POR_DEFECTO = 'Reflexiones'
+const BAJADA_SITIO_POR_DEFECTO =
+  'Una idea al día, escrita sin prisa. Déjame tu correo y te llega directo.'
+
+const SITIO_POR_DEFECTO: SitioPublico = {
+  titulo: TITULO_SITIO_POR_DEFECTO,
+  bajada: BAJADA_SITIO_POR_DEFECTO,
+}
+
+/** Título y bajada del sitio configurables desde el admin; si no hay nada guardado, usa los valores por defecto. */
+export async function obtenerSitio(payload: Payload): Promise<SitioPublico> {
+  try {
+    const sitio = await payload.findGlobal({
+      slug: 'sitio',
+      depth: 0,
+      overrideAccess: false,
+    })
+    const s = (sitio ?? {}) as unknown as Record<string, unknown>
+    const titulo = aTexto(s.titulo) || SITIO_POR_DEFECTO.titulo
+    const bajada = aTexto(s.bajada) || SITIO_POR_DEFECTO.bajada
+    return { titulo, bajada }
+  } catch {
+    return SITIO_POR_DEFECTO
+  }
+}
+
 export interface PerfilPublico {
   nombre: string
   frase: string

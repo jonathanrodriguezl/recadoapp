@@ -1,6 +1,9 @@
+import config from '@payload-config'
 import type { Metadata } from 'next'
 import { Inter, JetBrains_Mono } from 'next/font/google'
+import { getPayload } from 'payload'
 import type { ReactNode } from 'react'
+import { obtenerSitio } from '@/modelos/consulta'
 import './globals.css'
 
 const inter = Inter({
@@ -15,12 +18,21 @@ const jetbrains = JetBrains_Mono({
   display: 'swap',
 })
 
-export const metadata: Metadata = {
-  title: {
-    default: 'Reflexiones',
-    template: '%s · Reflexiones',
-  },
-  description: 'Reflexiones diarias, directo a tu correo.',
+// JRL: título y descripción salen del global «sitio» para que Jona pueda poner el nombre que quiera
+export async function generateMetadata(): Promise<Metadata> {
+  try {
+    const payload = await getPayload({ config })
+    const sitio = await obtenerSitio(payload)
+    return {
+      title: {
+        default: sitio.titulo,
+        template: `%s · ${sitio.titulo}`,
+      },
+      description: sitio.bajada,
+    }
+  } catch {
+    return { title: 'Reflexiones' }
+  }
 }
 
 // JRL: aplica el tema guardado antes del primer pintado; si no hay preferencia, sigue al sistema

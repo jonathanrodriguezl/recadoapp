@@ -2,7 +2,7 @@ import config from '@payload-config'
 import Link from 'next/link'
 import { getPayload } from 'payload'
 import type { ReactNode } from 'react'
-import { listarProximosEventos, obtenerPerfil } from '@/modelos/consulta'
+import { listarProximosEventos, obtenerPerfil, obtenerSitio } from '@/modelos/consulta'
 import { FormularioSuscripcion } from '@/vistas/publico/FormularioSuscripcion'
 import { PanelAutor } from '@/vistas/publico/PanelAutor'
 
@@ -10,7 +10,8 @@ export const dynamic = 'force-dynamic'
 
 export default async function LayoutSitio({ children }: { children: ReactNode }) {
   const payload = await getPayload({ config })
-  const [perfil, eventos] = await Promise.all([
+  const [sitio, perfil, eventos] = await Promise.all([
+    obtenerSitio(payload),
     obtenerPerfil(payload),
     listarProximosEventos(payload),
   ])
@@ -20,7 +21,7 @@ export default async function LayoutSitio({ children }: { children: ReactNode })
       <header className="border-b border-borde">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4">
           <Link href="/" className="text-[15px] font-semibold tracking-tight">
-            Reflexiones
+            {sitio.titulo}
           </Link>
           <FormularioSuscripcion compacto />
         </div>
@@ -45,7 +46,7 @@ export default async function LayoutSitio({ children }: { children: ReactNode })
 
       <footer className="border-t border-borde">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 sm:flex-row sm:items-start sm:justify-between">
-          <p className="text-sm text-tenue">Una reflexión al día. Sin ruido.</p>
+          <p className="max-w-sm text-sm leading-6 text-tenue">{sitio.bajada}</p>
           <FormularioSuscripcion compacto />
         </div>
       </footer>

@@ -9,6 +9,7 @@ import { Subscribers } from './modelos/colecciones/Subscribers'
 import { Users } from './modelos/colecciones/Users'
 import { Visits } from './modelos/colecciones/Visits'
 import { Perfil } from './modelos/globales/Perfil'
+import { Sitio } from './modelos/globales/Sitio'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -57,7 +58,7 @@ export default buildConfig({
     },
   },
   collections: [Users, Reflections, Subscribers, Visits, Eventos],
-  globals: [Perfil],
+  globals: [Perfil, Sitio],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET ?? '',
   typescript: {
