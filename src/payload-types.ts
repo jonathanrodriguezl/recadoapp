@@ -71,6 +71,7 @@ export interface Config {
     reflections: Reflection;
     subscribers: Subscriber;
     visits: Visit;
+    eventos: Evento;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -82,6 +83,7 @@ export interface Config {
     reflections: ReflectionsSelect<false> | ReflectionsSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     visits: VisitsSelect<false> | VisitsSelect<true>;
+    eventos: EventosSelect<false> | EventosSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -91,8 +93,12 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    perfil: Perfil;
+  };
+  globalsSelect: {
+    perfil: PerfilSelect<false> | PerfilSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -201,6 +207,29 @@ export interface Visit {
   createdAt: string;
 }
 /**
+ * Los eventos con fecha futura y «Visible en el sitio» aparecen en el panel izquierdo.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "eventos".
+ */
+export interface Evento {
+  id: number;
+  titulo: string;
+  descripcion?: string | null;
+  fecha: string;
+  /**
+   * Ciudad, Zoom, Meet, etc.
+   */
+  lugar?: string | null;
+  /**
+   * URL completa que empiece con https://.
+   */
+  enlace?: string | null;
+  activo?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -239,6 +268,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'visits';
         value: number | Visit;
+      } | null)
+    | ({
+        relationTo: 'eventos';
+        value: number | Evento;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -353,6 +386,20 @@ export interface VisitsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "eventos_select".
+ */
+export interface EventosSelect<T extends boolean = true> {
+  titulo?: T;
+  descripcion?: T;
+  fecha?: T;
+  lugar?: T;
+  enlace?: T;
+  activo?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -390,6 +437,45 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * Foto, nombre y perfil que aparecen en el panel izquierdo del sitio público.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "perfil".
+ */
+export interface Perfil {
+  id: number;
+  nombre: string;
+  /**
+   * Una línea debajo del nombre (por ejemplo, a qué te dedicas).
+   */
+  frase?: string | null;
+  bio?: string | null;
+  /**
+   * Sube una imagen (se optimiza sola a 640 px y se guarda en la base) o pega una URL https.
+   */
+  foto?: string | null;
+  /**
+   * URL completa que empiece con https:// (por ejemplo, tu sitio o LinkedIn).
+   */
+  enlace?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "perfil_select".
+ */
+export interface PerfilSelect<T extends boolean = true> {
+  nombre?: T;
+  frase?: T;
+  bio?: T;
+  foto?: T;
+  enlace?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

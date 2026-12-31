@@ -3,10 +3,12 @@ import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
+import { Eventos } from './modelos/colecciones/Eventos'
 import { Reflections } from './modelos/colecciones/Reflections'
 import { Subscribers } from './modelos/colecciones/Subscribers'
 import { Users } from './modelos/colecciones/Users'
 import { Visits } from './modelos/colecciones/Visits'
+import { Perfil } from './modelos/globales/Perfil'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -54,7 +56,8 @@ export default buildConfig({
       afterNavLinks: ['/vistas/admin/BotonEditor#EnlaceEditor'],
     },
   },
-  collections: [Users, Reflections, Subscribers, Visits],
+  collections: [Users, Reflections, Subscribers, Visits, Eventos],
+  globals: [Perfil],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET ?? '',
   typescript: {

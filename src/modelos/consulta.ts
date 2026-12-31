@@ -57,3 +57,91 @@ export async function buscarPublicadaPorSlug(
 
   return docs.length > 0 ? aLectura(docs[0]) : null
 }
+
+export interface PerfilPublico {
+  nombre: string
+  frase: string
+  bio: string
+  foto: string
+  enlace: string
+}
+
+export interface EventoProximo {
+  id: string | number
+  titulo: string
+  descripcion: string
+  fecha: string
+  lugar: string
+  enlace: string
+}
+
+function aTexto(valor: unknown): string {
+  return typeof valor === 'string' ? valor.trim() : ''
+}
+
+const PERFIL_POR_DEFECTO: PerfilPublico = {
+  nombre: 'Reflexiones',
+  frase: '',
+  bio: '',
+  foto: '',
+  enlace: '',
+}
+
+/** Perfil público del autor; si todavía no se configuró, devuelve valores por defecto. */
+export async function obtenerPerfil(payload: Payload): Promise<PerfilPublico> {
+  try {
+    const perfil = await payload.findGlobal({
+      slug: 'perfil',
+      depth: 0,
+      overrideAccess: false,
+    })
+    const p = (perfil ?? {}) as unknown as Record<string, unknown>
+    return {
+      nombre: aTexto(p.nombre) || PERFIL_POR_DEFECTO.nombre,
+      frase: aTexto(p.frase),
+      bio: aTexto(p.bio),
+      foto: aTexto(p.foto),
+      enlace: aTexto(p.enlace),
+    }
+  } catch {
+    return PERFIL_POR_DEFECTO
+  }
+}
+
+function aEvento(doc: unknown): EventoProximo | null {
+  const d = (doc ?? {}) as Record<string, unknown>
+  const titulo = aTexto(d.titulo)
+  const fecha = aTexto(d.fecha)
+  if (!titulo || !fecha) return null
+  return {
+    id: typeof d.id === 'string' || typeof d.id === 'number' ? d.id : String(d.id ?? ''),
+    titulo,
+    descripcion: aTexto(d.descripcion),
+    fecha,
+    lugar: aTexto(d.lugar),
+    enlace: aTexto(d.enlace),
+  }
+}
+
+/** Próximos eventos activos ordenados por fecha ascendente. */
+export async function listarProximosEventos(
+  payload: Payload,
+  limite = 3,
+): Promise<EventoProximo[]> {
+  try {
+    const { docs } = await payload.find({
+      collection: 'eventos',
+      where: {
+        activo: { equals: true },
+        fecha: { greater_than_equal: new Date().toISOString() },
+      },
+      sort: 'fecha',
+      limit: limite,
+      depth: 0,
+      overrideAccess: false,
+    })
+    return docs.map(aEvento).filter((evento): evento is EventoProximo => evento !== null)
+  } catch {
+    return []
+  }
+}
