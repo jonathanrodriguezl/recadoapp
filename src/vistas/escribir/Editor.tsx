@@ -30,8 +30,7 @@ type EstadoGuardado = 'limpio' | 'guardando' | 'guardado' | 'error'
 const DEMORA_AUTOGUARDADO = 2000
 
 // JRL: clases compartidas por los botones de acción; en móvil van en una cuadrícula 2x2 para no desbordar
-const CLASE_ACCION =
-  'inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-borde px-3 text-xs font-medium transition-colors outline-none hover:bg-realce focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto disabled:opacity-50 sm:text-sm'
+const CLASE_ACCION = 'boton h-9 px-3 text-xs sm:text-sm'
 
 /** Payload REST responde { doc, message } en create y update; aceptamos también el documento suelto. */
 function extraerDoc(datos: unknown): unknown {
@@ -463,7 +462,7 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
             type="button"
             onClick={alternarSidebar}
             aria-label="Mostrar u ocultar la lista"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-tenue transition-colors outline-none hover:bg-realce hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto"
+            className="boton boton-ghost boton-tenue h-9 w-9 shrink-0 p-0"
           >
             <IconoPanel />
           </button>
@@ -534,7 +533,7 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
             type="button"
             onClick={alternarTema}
             aria-label="Cambiar entre modo claro y oscuro"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-tenue transition-colors outline-none hover:bg-realce hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto"
+            className="boton boton-ghost boton-tenue h-9 w-9 shrink-0 p-0"
           >
             <IconoSol className="hidden dark:block" />
             <IconoLuna className="dark:hidden" />
@@ -547,7 +546,7 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
             type="button"
             onClick={() => void pulirConIA()}
             disabled={cargandoIA || publicando}
-            className={CLASE_ACCION}
+            className={`${CLASE_ACCION} boton-outline`}
           >
             <IconoChispa width={15} height={15} />
             {cargandoIA ? 'Puliendo…' : 'Pulir con IA'}
@@ -558,7 +557,7 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
             onClick={() => void aprobarCambios()}
             disabled={!propuesta || aprobando || publicando}
             title={propuesta ? 'Reemplazar el borrador y guardar los copys' : 'Primero pídele una propuesta a la IA'}
-            className={CLASE_ACCION}
+            className={`${CLASE_ACCION} boton-ghost`}
           >
             <IconoCheck width={15} height={15} />
             {aprobando ? 'Guardando…' : 'Aprobar cambios'}
@@ -567,7 +566,7 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
           <button
             type="button"
             onClick={abrirCompartir}
-            className={CLASE_ACCION}
+            className={`${CLASE_ACCION} boton-ghost`}
           >
             <IconoCompartir width={15} height={15} />
             Compartir
@@ -577,7 +576,7 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
             type="button"
             onClick={() => void publicar()}
             disabled={publicando || aprobando || cargandoIA}
-            className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-texto px-3 text-xs font-medium text-fondo transition-opacity outline-none hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto disabled:opacity-50 sm:ml-auto sm:text-sm"
+            className="boton boton-primario h-9 px-3 text-xs sm:ml-auto sm:text-sm"
           >
             <IconoPublicar width={15} height={15} />
             {publicando ? 'Publicando…' : 'Aprobar y Publicar'}
@@ -615,7 +614,7 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
             <button
               type="button"
               onClick={() => void nueva()}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-borde px-3 py-2 text-sm font-medium transition-colors hover:bg-realce"
+              className="boton boton-outline h-9 w-full text-sm"
             >
               <IconoMas width={16} height={16} />
               Nueva reflexión

@@ -45,17 +45,19 @@
   padding: 10px 14px;
   border: 1px solid var(--theme-elevation-250);
   border-radius: 8px;
-  background: var(--theme-elevation-0);
+  background: transparent;
   color: var(--theme-text);
   text-decoration: none;
   font-weight: 600;
   font-size: 14px;
   white-space: nowrap;
-  transition: background 120ms ease;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
 }
 
 .reflex-accesos__boton:hover {
-  background: var(--theme-elevation-100);
+  background: var(--theme-elevation-800);
+  border-color: var(--theme-elevation-800);
+  color: var(--theme-elevation-0);
 }
 
 .reflex-accesos__boton--primario {
@@ -66,7 +68,9 @@
 }
 
 .reflex-accesos__boton--primario:hover {
-  background: var(--theme-elevation-900);
+  background: transparent;
+  border-color: var(--theme-elevation-800);
+  color: var(--theme-text);
 }
 
 /* Enlaces del menú lateral del admin */

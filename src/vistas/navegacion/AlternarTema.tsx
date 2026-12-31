@@ -23,7 +23,7 @@ export function AlternarTema() {
       type="button"
       onClick={alternarTema}
       aria-label="Cambiar entre modo claro y oscuro"
-      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-tenue transition-colors outline-none hover:bg-realce hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto"
+      className="boton boton-ghost boton-tenue h-9 w-9 shrink-0 p-0"
     >
       <IconoSol className="hidden dark:block" />
       <IconoLuna className="dark:hidden" />

@@ -59,9 +59,7 @@ export function FormularioSuscripcion({ compacto = false, className = '' }: Prop
       <button
         type="submit"
         disabled={estado === 'enviando'}
-        className={`rounded-lg bg-texto font-medium text-fondo transition-opacity hover:opacity-90 disabled:opacity-50 ${
-          compacto ? 'px-3.5 py-1.5 text-xs' : 'px-4 py-2 text-sm'
-        }`}
+        className={`boton boton-primario ${compacto ? 'h-9 px-3.5 text-xs' : 'h-10 px-4 text-sm'}`}
       >
         {estado === 'enviando' ? 'Enviando…' : 'Suscribirme'}
       </button>

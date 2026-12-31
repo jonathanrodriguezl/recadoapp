@@ -132,3 +132,77 @@
     margin: 2em 0;
   }
 }
+
+/* JRL: botones Minimalistas y Planos (Flat y Ghost): sólidos de alto contraste; ghost/outline transparentes que se rellenan al hover */
+@layer components {
+  .boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    padding: 0.45rem 0.8rem;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    background: transparent;
+    color: var(--texto);
+    box-shadow: none;
+    transition:
+      background-color 120ms ease,
+      color 120ms ease,
+      border-color 120ms ease;
+    cursor: pointer;
+  }
+
+  .boton:focus-visible {
+    outline: 2px solid var(--texto);
+    outline-offset: 2px;
+  }
+
+  .boton:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  /* Ghost: sin borde ni fondo; se rellena sólido al pasar el cursor */
+  .boton-ghost {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .boton-ghost:hover {
+    background: var(--texto);
+    color: var(--fondo);
+  }
+
+  .boton-ghost.boton-tenue {
+    color: var(--tenue);
+  }
+
+  /* Outline: borde sutil y fondo transparente; se rellena sólido al pasar el cursor */
+  .boton-outline {
+    border-color: var(--borde);
+    background: transparent;
+  }
+
+  .boton-outline:hover {
+    border-color: var(--texto);
+    background: var(--texto);
+    color: var(--fondo);
+  }
+
+  /* Primario: sólido plano de alto contraste; al hover queda solo el contorno */
+  .boton-primario {
+    border-color: var(--texto);
+    background: var(--texto);
+    color: var(--fondo);
+  }
+
+  .boton-primario:hover {
+    background: transparent;
+    color: var(--texto);
+  }
+}

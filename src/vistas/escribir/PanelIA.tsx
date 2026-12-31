@@ -53,7 +53,7 @@ export function PanelIA({ antes, propuesta, aprobando, onCerrar, onAprobar }: Pr
           type="button"
           onClick={onCerrar}
           aria-label="Cerrar propuesta"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-md text-tenue transition-colors outline-none hover:bg-realce hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto"
+          className="boton boton-ghost boton-tenue h-8 w-8 shrink-0 p-0"
         >
           <IconoCerrar />
         </button>
@@ -66,7 +66,7 @@ export function PanelIA({ antes, propuesta, aprobando, onCerrar, onAprobar }: Pr
             <button
               type="button"
               onClick={() => void copiar('texto', propuesta.polished)}
-              className="inline-flex min-h-8 items-center gap-1.5 rounded-md px-2 py-1 text-xs text-tenue transition-colors outline-none hover:bg-realce hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto"
+              className="boton boton-ghost boton-tenue h-8 px-2 text-xs"
             >
               {copiado === 'texto' ? <IconoCheck width={14} height={14} /> : <IconoCopiar width={14} height={14} />}
               {copiado === 'texto' ? 'Copiado' : 'Copiar texto pulido'}
@@ -102,7 +102,7 @@ export function PanelIA({ antes, propuesta, aprobando, onCerrar, onAprobar }: Pr
                     type="button"
                     onClick={() => void copiar(clave, propuesta.socialCopies[clave])}
                     aria-label={`Copiar copy de ${nombre}`}
-                    className="inline-flex min-h-8 items-center gap-1.5 rounded-md px-2 py-1 text-xs text-tenue transition-colors outline-none hover:bg-realce hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto"
+                    className="boton boton-ghost boton-tenue h-8 px-2 text-xs"
                   >
                     {copiado === clave ? (
                       <IconoCheck width={14} height={14} />
@@ -126,7 +126,7 @@ export function PanelIA({ antes, propuesta, aprobando, onCerrar, onAprobar }: Pr
           type="button"
           onClick={onAprobar}
           disabled={aprobando}
-          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-texto px-4 text-sm font-medium text-fondo transition-opacity outline-none hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto disabled:opacity-50"
+          className="boton boton-primario h-10 w-full px-4 text-sm"
         >
           <IconoCheck width={16} height={16} />
           {aprobando ? 'Guardando…' : 'Aprobar cambios'}
