@@ -126,7 +126,7 @@ export function PanelIA({ antes, propuesta, aprobando, onCerrar, onAprobar }: Pr
           type="button"
           onClick={onAprobar}
           disabled={aprobando}
-          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-texto px-4 text-sm font-medium text-fondo transition-opacity outline-none hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto disabled:opacity-50"
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-texto px-4 text-sm font-medium text-fondo transition-opacity outline-none hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto disabled:opacity-50"
         >
           <IconoCheck width={16} height={16} />
           {aprobando ? 'Guardando…' : 'Aprobar cambios'}

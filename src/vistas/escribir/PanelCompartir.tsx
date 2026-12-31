@@ -81,7 +81,7 @@ export function PanelCompartir({ slug, publicada, copias, urlSitio, onCerrar }: 
                   type="button"
                   onClick={() => setRedActiva(opcion.clave)}
                   aria-pressed={activa}
-                  className={`min-h-8 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto ${
+                  className={`min-h-8 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto ${
                     activa
                       ? 'border-texto bg-texto text-fondo'
                       : 'border-borde hover:bg-realce'
@@ -143,7 +143,7 @@ export function PanelCompartir({ slug, publicada, copias, urlSitio, onCerrar }: 
           type="button"
           onClick={() => void copiar('todo', textoCompleto)}
           disabled={!textoCompleto}
-          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-texto px-4 text-sm font-medium text-fondo transition-opacity outline-none hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto disabled:opacity-40"
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-texto px-4 text-sm font-medium text-fondo transition-opacity outline-none hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto disabled:opacity-40"
         >
           {copiado === 'todo' ? <IconoCheck width={16} height={16} /> : <IconoCopiar width={16} height={16} />}
           {copiado === 'todo'
@@ -157,7 +157,7 @@ export function PanelCompartir({ slug, publicada, copias, urlSitio, onCerrar }: 
           type="button"
           onClick={() => void copiar('enlace', enlace)}
           disabled={!listo}
-          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border border-borde px-4 text-sm font-medium transition-colors outline-none hover:bg-realce focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto disabled:opacity-40"
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-borde px-4 text-sm font-medium transition-colors outline-none hover:bg-realce focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto disabled:opacity-40"
         >
           {copiado === 'enlace' ? <IconoCheck width={16} height={16} /> : <IconoCopiar width={16} height={16} />}
           {copiado === 'enlace' ? 'Enlace copiado' : 'Copiar solo enlace'}

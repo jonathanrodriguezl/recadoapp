@@ -44,7 +44,7 @@
   display: inline-block;
   padding: 10px 14px;
   border: 1px solid var(--theme-elevation-250);
-  border-radius: 999px;
+  border-radius: 8px;
   background: var(--theme-elevation-0);
   color: var(--theme-text);
   text-decoration: none;

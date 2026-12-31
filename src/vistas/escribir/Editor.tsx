@@ -31,7 +31,7 @@ const DEMORA_AUTOGUARDADO = 2000
 
 // JRL: clases compartidas por los botones de acción; en móvil van en una cuadrícula 2x2 para no desbordar
 const CLASE_ACCION =
-  'inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-borde px-3 text-xs font-medium transition-colors outline-none hover:bg-realce focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto disabled:opacity-50 sm:text-sm'
+  'inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-borde px-3 text-xs font-medium transition-colors outline-none hover:bg-realce focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto disabled:opacity-50 sm:text-sm'
 
 /** Payload REST responde { doc, message } en create y update; aceptamos también el documento suelto. */
 function extraerDoc(datos: unknown): unknown {
@@ -577,7 +577,7 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
             type="button"
             onClick={() => void publicar()}
             disabled={publicando || aprobando || cargandoIA}
-            className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-texto px-3 text-xs font-medium text-fondo transition-opacity outline-none hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto disabled:opacity-50 sm:ml-auto sm:text-sm"
+            className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-texto px-3 text-xs font-medium text-fondo transition-opacity outline-none hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto disabled:opacity-50 sm:ml-auto sm:text-sm"
           >
             <IconoPublicar width={15} height={15} />
             {publicando ? 'Publicando…' : 'Aprobar y Publicar'}

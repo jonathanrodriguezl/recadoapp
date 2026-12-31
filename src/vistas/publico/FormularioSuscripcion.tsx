@@ -52,14 +52,14 @@ export function FormularioSuscripcion({ compacto = false, className = '' }: Prop
         value={correo}
         onChange={(e) => setCorreo(e.target.value)}
         placeholder="tu@correo.com"
-        className={`rounded-full border border-borde bg-transparent outline-none placeholder:text-tenue/70 focus:border-tenue/60 ${
+        className={`rounded-lg border border-borde bg-transparent outline-none placeholder:text-tenue/70 focus:border-tenue/60 ${
           compacto ? 'w-40 px-3 py-1.5 text-xs sm:w-48' : 'w-full px-4 py-2 text-sm sm:w-64'
         }`}
       />
       <button
         type="submit"
         disabled={estado === 'enviando'}
-        className={`rounded-full bg-texto font-medium text-fondo transition-opacity hover:opacity-90 disabled:opacity-50 ${
+        className={`rounded-lg bg-texto font-medium text-fondo transition-opacity hover:opacity-90 disabled:opacity-50 ${
           compacto ? 'px-3.5 py-1.5 text-xs' : 'px-4 py-2 text-sm'
         }`}
       >
