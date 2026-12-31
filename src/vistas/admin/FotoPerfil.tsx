@@ -3,7 +3,28 @@
 import { useField } from '@payloadcms/ui'
 import { useRef, useState, type ChangeEvent } from 'react'
 
-const LADO_MAXIMO = 640
+const LADO_MAXIMO = 512
+// JRL: el campo admite hasta 500 000 caracteres; dejamos margen y achicamos la imagen si hace falta
+const LIMITE_CARACTERES = 380_000
+
+function dibujar(imagen: HTMLImageElement, lado: number): HTMLCanvasElement {
+  const escala = Math.min(1, lado / Math.max(imagen.width, imagen.height))
+  const ancho = Math.max(1, Math.round(imagen.width * escala))
+  const alto = Math.max(1, Math.round(imagen.height * escala))
+
+  const lienzo = document.createElement('canvas')
+  lienzo.width = ancho
+  lienzo.height = alto
+  const contexto = lienzo.getContext('2d')
+  if (!contexto) throw new Error('El navegador no permitió procesar la imagen.')
+  contexto.drawImage(imagen, 0, 0, ancho, alto)
+  return lienzo
+}
+
+function codificar(lienzo: HTMLCanvasElement, calidad: number): string {
+  const webp = lienzo.toDataURL('image/webp', calidad)
+  return webp.startsWith('data:image/webp') ? webp : lienzo.toDataURL('image/jpeg', calidad)
+}
 
 /** Redimensiona la foto en el navegador y la devuelve como data URL (webp o jpeg) para guardarla en la base. */
 async function optimizarFoto(archivo: File): Promise<string> {
@@ -21,19 +42,22 @@ async function optimizarFoto(archivo: File): Promise<string> {
     img.src = dataUrl
   })
 
-  const escala = Math.min(1, LADO_MAXIMO / Math.max(imagen.width, imagen.height))
-  const ancho = Math.max(1, Math.round(imagen.width * escala))
-  const alto = Math.max(1, Math.round(imagen.height * escala))
+  let lado = LADO_MAXIMO
+  let calidad = 0.82
+  let resultado = ''
 
-  const lienzo = document.createElement('canvas')
-  lienzo.width = ancho
-  lienzo.height = alto
-  const contexto = lienzo.getContext('2d')
-  if (!contexto) throw new Error('El navegador no permitió procesar la imagen.')
+  // JRL: si la foto pesa mucho, baja calidad y luego tamaño hasta entrar en el límite del campo
+  for (let intento = 0; intento < 8; intento++) {
+    resultado = codificar(dibujar(imagen, lado), calidad)
+    if (resultado.length <= LIMITE_CARACTERES) return resultado
+    if (calidad > 0.6) calidad -= 0.1
+    else lado = Math.max(128, Math.round(lado * 0.8))
+  }
 
-  contexto.drawImage(imagen, 0, 0, ancho, alto)
-  const webp = lienzo.toDataURL('image/webp', 0.82)
-  return webp.startsWith('data:image/webp') ? webp : lienzo.toDataURL('image/jpeg', 0.85)
+  if (resultado.length > LIMITE_CARACTERES) {
+    throw new Error('La foto sigue siendo muy pesada; prueba con una imagen más liviana o pega una URL.')
+  }
+  return resultado
 }
 
 /** Componente de campo para el global Perfil: sube, optimiza, muestra vista previa o acepta una URL. */
@@ -118,7 +142,7 @@ export function FotoPerfil({ path }: { path: string }) {
       )}
 
       <p className="reflex-foto__ayuda">
-        La imagen se reduce a 640 px y se guarda en la base; no hace falta configurar almacenamiento.
+        La imagen se reduce a 512 px y se guarda en la base; no hace falta configurar almacenamiento.
         {esData ? ' Foto guardada como archivo optimizado.' : ''}
       </p>
     </div>

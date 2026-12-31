@@ -36,9 +36,11 @@ export const Perfil: GlobalConfig = {
       name: 'foto',
       type: 'text',
       label: 'Foto',
+      // JRL: Payload limita los text a 40 000 caracteres por defecto y una foto optimizada en data URL lo supera
+      maxLength: 500_000,
       admin: {
         description:
-          'Sube una imagen (se optimiza sola a 640 px y se guarda en la base) o pega una URL https.',
+          'Sube una imagen (se optimiza sola a 512 px y se guarda en la base) o pega una URL https.',
         // JRL: componente propio para subir/optimizar la foto sin configurar almacenamiento externo
         components: {
           Field: '/vistas/admin/FotoPerfil#FotoPerfil',

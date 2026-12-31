@@ -453,7 +453,7 @@ export interface Perfil {
   frase?: string | null;
   bio?: string | null;
   /**
-   * Sube una imagen (se optimiza sola a 640 px y se guarda en la base) o pega una URL https.
+   * Sube una imagen (se optimiza sola a 512 px y se guarda en la base) o pega una URL https.
    */
   foto?: string | null;
   /**
