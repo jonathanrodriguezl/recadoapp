@@ -11,8 +11,9 @@ const eslintConfig = defineConfig([
     'build/**',
     'next-env.d.ts',
     'src/payload-types.ts',
-    // JRL: rutas generadas por Payload
+    // JRL: rutas y migraciones generadas por Payload
     'src/app/(payload)/**',
+    'src/migrations/**',
   ]),
 ])
 

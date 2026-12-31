@@ -44,8 +44,9 @@ const ajustarPublicacion: CollectionBeforeChangeHook = ({ data }) => {
 }
 
 /**
- * Se ejecuta solo en la transición real draft → published.
- * Un autoguardado (draft) nunca dispara envíos; editar una ya publicada tampoco.
+ * Se ejecuta solo en la transición real draft → published del campo status.
+ * Un autoguardado (draft) nunca dispara envíos; editar o republicar una ya publicada tampoco
+ * (el borrador de una publicada conserva status: 'published', así que no hay transición).
  */
 const publicarSiCorresponde: CollectionAfterChangeHook = async ({
   doc,
@@ -58,7 +59,7 @@ const publicarSiCorresponde: CollectionAfterChangeHook = async ({
   const recienPublicada =
     actual._status === 'published' &&
     actual.status === 'published' &&
-    (anterior?._status !== 'published' || anterior?.status !== 'published')
+    anterior?.status !== 'published'
 
   if (!recienPublicada) return doc
 

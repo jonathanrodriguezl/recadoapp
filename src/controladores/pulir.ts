@@ -7,8 +7,8 @@ import {
   type PropuestaPulido,
 } from '../modelos/ia'
 
-// JRL: gemini-2.5-flash está deprecado y Google lo redirige a gemini-3.5-flash-lite; se puede cambiar por GEMINI_MODEL
-const MODELO_POR_DEFECTO = 'gemini-2.5-flash'
+// JRL: gemini-2.5-flash devuelve 404 en cuentas nuevas; usamos el mismo flash que pidelowa. Se puede cambiar por GEMINI_MODEL
+const MODELO_POR_DEFECTO = 'gemini-3.8-flash'
 
 export async function pulirTexto(entrada: {
   title: string

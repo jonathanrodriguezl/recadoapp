@@ -12,8 +12,9 @@ recadoapp/
 ├── next.config.ts                 withPayload
 ├── postcss.config.mjs             Tailwind 4
 ├── src/
-│   ├── payload.config.ts          config de Payload + Postgres (Supabase)
+│   ├── payload.config.ts          config de Payload + Postgres (Supabase, schema `reflexiones`)
 │   ├── payload-types.ts           generado por `npm run generate:types`
+│   ├── migrations/                migraciones SQL de Payload (se aplican con `npm run migrate`)
 │   ├── modelos/
 │   │   ├── colecciones/
 │   │   │   ├── Users.ts           auth estándar de Payload
@@ -52,10 +53,11 @@ recadoapp/
 
 1. Instala dependencias: `npm install` (Payload 3.97 pide Node 24 LTS actualizado; en Vercel usa Node 24.x).
 2. Copia `.env.example` a `.env` y completa las variables.
-3. En Supabase: crea el proyecto, copia la URI del **transaction pooler** (puerto 6543) con `?sslmode=require` en `DATABASE_URI`.
-4. Crea el esquema:
-   - Desarrollo local: `npm run dev` (Payload hace push automático del esquema en desarrollo).
-   - Producción: con la URI directa o el session pooler (5432), `npm run migrate:create` y luego `npm run migrate`.
+3. Base de datos: `recadoapp` usa el proyecto Supabase `holatickets-new` (`fwkethmejvoiyyjlwvfi`, us-east-1) con un rol propio `recadoapp` y el schema `reflexiones` (`schemaName: 'reflexiones'`, `push: false`). No comparte tablas con `public` de holatickets.
+   - Runtime (Vercel y `.env` local): `postgresql://recadoapp.fwkethmejvoiyyjlwvfi:CLAVE@aws-0-us-east-1.pooler.supabase.com:5432/postgres?sslmode=require` (session pooler). Para producción en Vercel se puede usar el transaction pooler en el puerto 6543.
+   - `payload.config.ts` quita `sslmode` y usa TLS sin verificar el certificado porque pg 9 interpreta `require` como `verify-full`.
+   - El esquema se cambia solo con migraciones: `npm run migrate` (en `src/migrations/`). `push` automático está desactivado para no tocar la base desde desarrollo.
+4. Crea el esquema con `npm run migrate` (la migración inicial ya está en `src/migrations/`).
 5. `npm run dev` y abre `http://localhost:3000/admin/create-first-user` para crear tu usuario.
 6. Entra a `http://localhost:3000/escribir`.
 
@@ -67,7 +69,7 @@ recadoapp/
 | `PAYLOAD_SECRET` | Secreto de Payload (`openssl rand -base64 32`) |
 | `NEXT_PUBLIC_SITE_URL` | URL pública del sitio; se usa en enlaces de correo, webhook y CORS/CSRF de Payload |
 | `GEMINI_API_KEY` | Solo servidor |
-| `GEMINI_MODEL` | Por defecto `gemini-2.5-flash`. Está deprecado y Google lo redirige a `gemini-3.5-flash-lite`; si notas pérdida de tildes o calidad, usa `gemini-3.8-flash` |
+| `GEMINI_MODEL` | Por defecto `gemini-3.8-flash` (el mismo que usa pidelowa). `gemini-2.5-flash` devuelve 404 en cuentas nuevas |
 | `RESEND_API_KEY` | Envío de la newsletter |
 | `NEWSLETTER_FROM` | Remitente verificado en Resend (en pruebas: `onboarding@resend.dev`) |
 | `SOCIAL_WEBHOOK_URL` | Webhook de Make.com / n8n (si falta, se omite el envío) |

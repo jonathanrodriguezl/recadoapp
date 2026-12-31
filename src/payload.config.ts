@@ -12,6 +12,32 @@ const dirname = path.dirname(filename)
 
 const urlSitio = (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000').replace(/\/+$/, '')
 
+// JRL: además del dominio público, aceptamos la URL de cada deploy de Vercel (previews y ramas) para el admin y sus POST
+const origenesPermitidos = [
+  urlSitio,
+  process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '',
+  process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : '',
+]
+  .map((url) => url.replace(/\/+$/, ''))
+  .filter((url, i, lista) => url.length > 0 && lista.indexOf(url) === i)
+
+// JRL: pg 9 interpreta sslmode=require como verify-full y falla con la cadena de certificados de Supabase.
+// Quitamos sslmode de la URI y usamos TLS sin verificar el certificado (la conexión sigue cifrada).
+function opcionesPool(uri: string) {
+  if (!uri || /localhost|127\.0\.0\.1/.test(uri)) return { connectionString: uri, max: 5 }
+  try {
+    const url = new URL(uri)
+    url.searchParams.delete('sslmode')
+    return {
+      connectionString: url.toString(),
+      max: 5,
+      ssl: { rejectUnauthorized: false },
+    }
+  } catch {
+    return { connectionString: uri, max: 5 }
+  }
+}
+
 export default buildConfig({
   admin: {
     user: Users.slug,
@@ -31,12 +57,13 @@ export default buildConfig({
   db: postgresAdapter({
     // JRL: Supabase exige SSL. La URI copiada del panel ya trae ?sslmode=require;
     // en Vercel usa el pooler (6543) y para migraciones la conexión directa o el session pooler (5432).
-    pool: {
-      connectionString: process.env.DATABASE_URI ?? '',
-      max: 10,
-    },
+    pool: opcionesPool(process.env.DATABASE_URI ?? ''),
+    // JRL: convive con holatickets-new en el mismo proyecto de Supabase, aislado en su propio schema.
+    // El schema se crea con migraciones explícitas (push: false), nunca automáticamente desde desarrollo.
+    schemaName: 'reflexiones',
+    push: false,
   }),
   serverURL: urlSitio,
-  cors: [urlSitio],
-  csrf: [urlSitio],
+  cors: origenesPermitidos,
+  csrf: origenesPermitidos,
 })
