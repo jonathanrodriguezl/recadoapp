@@ -106,6 +106,7 @@ recadoapp/
 
 - **Compartir con seguimiento**: en el editor, «Compartir» (también se abre al publicar) deja elegir red (LinkedIn, X, Instagram, Facebook, Threads), ver el copy y el enlace medido `https://recadoapp.vercel.app/r/{slug}/{red}`, y copiar «texto + enlace» o solo el enlace. Ese enlace registra el clic en `visits`, deja la cookie `recado_origen` (30 días) y redirige a `/reflexion/{slug}?utm_source={red}&utm_medium=social&utm_campaign={slug}`.
 - **Tracking propio** (sin cookies de terceros): `RegistrarVisita` registra una visita por sesión vía `POST /api/track`; el origen sale de `utm_source`, de la cookie de primer toque o del referrer. Al suscribirse, `/api/subscribe` guarda `source` y `sourceSlug` del suscriptor.
+- **Navegación**: el editor y las estadísticas comparten pestañas superiores (Panel · Escribir · Estadísticas · Ver sitio) con la sección activa marcada; el admin de Payload suma accesos a Editor con IA, Estadísticas y Ver sitio.
 - **Estadísticas**: `/estadisticas` (protegida, mismo login que `/escribir`) muestra visitas, clics y suscriptores activos por red y por reflexión. En el admin de Payload hay un botón «Abrir editor con IA» y un acceso «Editor con IA» en la navegación que llevan a `/escribir`.
 
 ## Comandos

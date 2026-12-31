@@ -6,6 +6,9 @@ import { redirect } from 'next/navigation'
 import { getPayload } from 'payload'
 import { agregarEstadisticas } from '@/modelos/estadisticas'
 import { ETIQUETAS_ORIGEN } from '@/modelos/origen'
+import { IconoVolver } from '@/vistas/escribir/Iconos'
+import { AlternarTema } from '@/vistas/navegacion/AlternarTema'
+import { NavegacionPrincipal } from '@/vistas/navegacion/NavegacionPrincipal'
 
 export const dynamic = 'force-dynamic'
 
@@ -63,12 +66,21 @@ export default async function EstadisticasPage() {
 
   return (
     <div className="min-h-dvh bg-fondo text-texto">
+      {/* JRL: misma navegación que el editor, fija arriba, para volver al editor o al panel desde cualquier punto */}
+      <header className="sticky top-0 z-10 border-b border-borde bg-fondo">
+        <div className="flex min-h-12 items-center gap-1 px-2 py-1.5 sm:px-3">
+          <NavegacionPrincipal activa="estadisticas" className="min-w-0 flex-1" />
+          <AlternarTema />
+        </div>
+      </header>
+
       <div className="mx-auto w-full max-w-3xl px-5 py-10 md:py-14">
         <Link
           href="/escribir"
-          className="text-sm text-tenue underline underline-offset-4 hover:text-texto"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-md text-sm font-medium text-tenue transition-colors outline-none hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto"
         >
-          ← Volver al editor
+          <IconoVolver width={16} height={16} />
+          Volver al editor
         </Link>
 
         <header className="mt-6 border-b border-borde pb-8">

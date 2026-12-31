@@ -61,7 +61,7 @@ export function PanelCompartir({ slug, publicada, copias, urlSitio, onCerrar }: 
           type="button"
           onClick={onCerrar}
           aria-label="Cerrar compartir"
-          className="rounded-md p-1.5 text-tenue hover:bg-realce hover:text-texto"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-md text-tenue transition-colors outline-none hover:bg-realce hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto"
         >
           <IconoCerrar />
         </button>
@@ -81,7 +81,7 @@ export function PanelCompartir({ slug, publicada, copias, urlSitio, onCerrar }: 
                   type="button"
                   onClick={() => setRedActiva(opcion.clave)}
                   aria-pressed={activa}
-                  className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                  className={`min-h-8 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto ${
                     activa
                       ? 'border-texto bg-texto text-fondo'
                       : 'border-borde hover:bg-realce'
@@ -143,7 +143,7 @@ export function PanelCompartir({ slug, publicada, copias, urlSitio, onCerrar }: 
           type="button"
           onClick={() => void copiar('todo', textoCompleto)}
           disabled={!textoCompleto}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-texto px-4 py-2 text-sm font-medium text-fondo transition-opacity hover:opacity-90 disabled:opacity-40"
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-texto px-4 text-sm font-medium text-fondo transition-opacity outline-none hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto disabled:opacity-40"
         >
           {copiado === 'todo' ? <IconoCheck width={16} height={16} /> : <IconoCopiar width={16} height={16} />}
           {copiado === 'todo'
@@ -157,7 +157,7 @@ export function PanelCompartir({ slug, publicada, copias, urlSitio, onCerrar }: 
           type="button"
           onClick={() => void copiar('enlace', enlace)}
           disabled={!listo}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-borde px-4 py-2 text-sm font-medium transition-colors hover:bg-realce disabled:opacity-40"
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border border-borde px-4 text-sm font-medium transition-colors outline-none hover:bg-realce focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto disabled:opacity-40"
         >
           {copiado === 'enlace' ? <IconoCheck width={16} height={16} /> : <IconoCopiar width={16} height={16} />}
           {copiado === 'enlace' ? 'Enlace copiado' : 'Copiar solo enlace'}

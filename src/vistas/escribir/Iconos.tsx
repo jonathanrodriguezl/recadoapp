@@ -120,3 +120,43 @@ export function IconoCopiar(props: SVGProps<SVGSVGElement>) {
     </Base>
   )
 }
+
+// JRL: iconos de la navegación persistente entre panel, editor, estadísticas y sitio público
+
+export function IconoPanelAdmin(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Base {...props}>
+      <rect x="3" y="3" width="7.5" height="7.5" rx="1.5" />
+      <rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5" />
+      <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5" />
+      <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5" />
+    </Base>
+  )
+}
+
+export function IconoEscribir(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Base {...props}>
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+    </Base>
+  )
+}
+
+export function IconoExterno(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Base {...props}>
+      <path d="M14 4h6v6" />
+      <path d="M20 4 11 13" />
+      <path d="M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" />
+    </Base>
+  )
+}
+
+export function IconoVolver(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Base {...props}>
+      <path d="M19 12H5M11 18l-6-6 6-6" />
+    </Base>
+  )
+}

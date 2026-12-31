@@ -11,12 +11,13 @@ import {
 } from './tipos'
 import { PanelCompartir } from './PanelCompartir'
 import { PanelIA } from './PanelIA'
+import { NavegacionPrincipal } from '@/vistas/navegacion/NavegacionPrincipal'
 import {
   IconoBuscar,
   IconoChispa,
   IconoCheck,
   IconoCompartir,
-  IconoEstadisticas,
+  IconoExterno,
   IconoLuna,
   IconoMas,
   IconoPanel,
@@ -27,6 +28,18 @@ import {
 type EstadoGuardado = 'limpio' | 'guardando' | 'guardado' | 'error'
 
 const DEMORA_AUTOGUARDADO = 2000
+
+// JRL: clases compartidas por los botones de acción; en móvil van en una cuadrícula 2x2 para no desbordar
+const CLASE_ACCION =
+  'inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-borde px-3 text-xs font-medium transition-colors outline-none hover:bg-realce focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto disabled:opacity-50 sm:text-sm'
+
+/** Payload REST responde { doc, message } en create y update; aceptamos también el documento suelto. */
+function extraerDoc(datos: unknown): unknown {
+  if (datos && typeof datos === 'object' && 'doc' in datos) {
+    return (datos as { doc?: unknown }).doc
+  }
+  return datos
+}
 
 function extraerError(datos: unknown): string | null {
   if (!datos || typeof datos !== 'object') return null
@@ -133,6 +146,8 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
             method: esNueva ? 'POST' : 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'same-origin',
+            // JRL: si se navega al panel o a estadísticas antes de los 2 s, el guardado pendiente igual llega
+            keepalive: true,
             body: JSON.stringify(
               esNueva
                 ? { ...cuerpoBase, status: 'draft', _status: 'draft' }
@@ -143,7 +158,7 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
 
         if (!respuesta.ok) throw new Error(`No se pudo guardar (${respuesta.status})`)
 
-        const guardada = aReflexion((await respuesta.json()) as unknown)
+        const guardada = aReflexion(extraerDoc(await respuesta.json()))
 
         if (esNueva && idRef.current === null) {
           idRef.current = guardada.id
@@ -371,13 +386,13 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
 
       const datos = (await respuesta.json().catch(() => null)) as unknown
       const error = extraerError(datos)
-      const doc = datos as { id?: string | number } | null
+      const doc = extraerDoc(datos) as { id?: string | number } | null
 
       if (!respuesta.ok || !doc?.id) {
         throw new Error(error ?? `No se pudo publicar (${respuesta.status})`)
       }
 
-      const guardada = aReflexion(datos)
+      const guardada = aReflexion(doc)
       idRef.current = guardada.id
       cambioPendienteRef.current = false
       setId(guardada.id)
@@ -433,48 +448,84 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
 
   return (
     <div className="flex h-dvh flex-col bg-fondo text-texto">
+      {/* JRL: enlace para saltar la barra en teclado */}
+      <a
+        href="#editor-principal"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-realce focus:px-3 focus:py-2 focus:text-sm focus-visible:outline-2 focus-visible:outline-texto"
+      >
+        Saltar al editor
+      </a>
+
       <header className="shrink-0 border-b border-borde">
-        <div className="flex h-11 items-center justify-between gap-2 px-2 sm:px-3">
-          <div className="flex min-w-0 items-center gap-1">
-            <button
-              type="button"
-              onClick={alternarSidebar}
-              aria-label="Mostrar u ocultar la lista"
-              className="rounded-md p-2 text-tenue hover:bg-realce hover:text-texto"
-            >
-              <IconoPanel />
-            </button>
+        {/* JRL: fila de navegación persistente; en móvil las pestañas pasan a una segunda fila para no desbordar */}
+        <div className="flex min-h-12 flex-wrap items-center gap-x-1 gap-y-1 px-2 py-1.5 sm:px-3">
+          <button
+            type="button"
+            onClick={alternarSidebar}
+            aria-label="Mostrar u ocultar la lista"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-tenue transition-colors outline-none hover:bg-realce hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto"
+          >
+            <IconoPanel />
+          </button>
 
-            <span className="text-xs text-tenue">
+          <NavegacionPrincipal
+            activa="escribir"
+            className="order-last basis-full md:order-none md:basis-auto"
+          />
+
+          <div className="ml-auto flex min-w-0 items-center gap-1">
+            <p
+              role="status"
+              className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-xs text-tenue"
+            >
+              <span
+                aria-hidden="true"
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                  publicada ? 'bg-emerald-500' : 'bg-tenue/40'
+                }`}
+              />
               {publicada ? 'Publicada' : id === null ? 'Nueva' : 'Borrador'}
-            </span>
 
-            {guardado === 'guardando' && (
-              <span className="text-xs text-tenue">Guardando…</span>
-            )}
-            {guardado === 'guardado' && <span className="text-xs text-tenue">Guardado</span>}
-            {guardado === 'error' && (
-              <span className="text-xs text-red-500">No se pudo guardar</span>
-            )}
-
-            <a
-              href="/estadisticas"
-              target="_blank"
-              rel="noreferrer"
-              className="ml-1 inline-flex shrink-0 items-center gap-1 text-xs text-tenue underline underline-offset-2 hover:text-texto"
-            >
-              <IconoEstadisticas width={14} height={14} />
-              Estadísticas
-            </a>
+              {guardado === 'guardando' && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="inline-flex items-center gap-1">
+                    <span
+                      aria-hidden="true"
+                      className="h-3 w-3 rounded-full border border-tenue border-t-transparent motion-safe:animate-spin"
+                    />
+                    Guardando…
+                  </span>
+                </>
+              )}
+              {guardado === 'guardado' && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="inline-flex items-center gap-0.5">
+                    <IconoCheck width={12} height={12} />
+                    Guardado
+                  </span>
+                </>
+              )}
+              {guardado === 'error' && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="text-red-500">No se pudo guardar</span>
+                </>
+              )}
+            </p>
 
             {publicada && slug && (
               <a
                 href={`/reflexion/${slug}`}
                 target="_blank"
                 rel="noreferrer"
-                className="hidden truncate text-xs text-tenue underline underline-offset-2 hover:text-texto sm:inline"
+                aria-label="Ver publicada (se abre en una pestaña nueva)"
+                title="Ver la reflexión publicada (se abre en una pestaña nueva)"
+                className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md px-1.5 text-xs font-medium text-tenue underline underline-offset-2 transition-colors outline-none hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto"
               >
-                Ver publicada
+                <span className="hidden sm:inline">Ver publicada</span>
+                <IconoExterno width={13} height={13} />
               </a>
             )}
           </div>
@@ -483,19 +534,20 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
             type="button"
             onClick={alternarTema}
             aria-label="Cambiar entre modo claro y oscuro"
-            className="rounded-md p-2 text-tenue hover:bg-realce hover:text-texto"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-tenue transition-colors outline-none hover:bg-realce hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto"
           >
             <IconoSol className="hidden dark:block" />
             <IconoLuna className="dark:hidden" />
           </button>
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto border-t border-borde px-2 py-1.5 sm:px-3">
+        {/* JRL: barra de acciones de IA siempre visible; en móvil ocupa dos filas fijas en vez de desplazarse */}
+        <div className="grid grid-cols-2 gap-1.5 border-t border-borde px-2 py-1.5 sm:flex sm:items-center sm:px-3">
           <button
             type="button"
             onClick={() => void pulirConIA()}
             disabled={cargandoIA || publicando}
-            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-borde px-3 py-1.5 text-xs font-medium transition-colors hover:bg-realce disabled:opacity-50"
+            className={CLASE_ACCION}
           >
             <IconoChispa width={15} height={15} />
             {cargandoIA ? 'Puliendo…' : 'Pulir con IA'}
@@ -506,7 +558,7 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
             onClick={() => void aprobarCambios()}
             disabled={!propuesta || aprobando || publicando}
             title={propuesta ? 'Reemplazar el borrador y guardar los copys' : 'Primero pídele una propuesta a la IA'}
-            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-borde px-3 py-1.5 text-xs font-medium transition-colors hover:bg-realce disabled:opacity-40"
+            className={CLASE_ACCION}
           >
             <IconoCheck width={15} height={15} />
             {aprobando ? 'Guardando…' : 'Aprobar cambios'}
@@ -515,7 +567,7 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
           <button
             type="button"
             onClick={abrirCompartir}
-            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-borde px-3 py-1.5 text-xs font-medium transition-colors hover:bg-realce"
+            className={CLASE_ACCION}
           >
             <IconoCompartir width={15} height={15} />
             Compartir
@@ -525,7 +577,7 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
             type="button"
             onClick={() => void publicar()}
             disabled={publicando || aprobando || cargandoIA}
-            className="ml-auto inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-texto px-3 py-1.5 text-xs font-medium text-fondo transition-opacity hover:opacity-90 disabled:opacity-50"
+            className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-texto px-3 text-xs font-medium text-fondo transition-opacity outline-none hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto disabled:opacity-50 sm:ml-auto sm:text-sm"
           >
             <IconoPublicar width={15} height={15} />
             {publicando ? 'Publicando…' : 'Aprobar y Publicar'}
@@ -633,7 +685,7 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
           </div>
         </aside>
 
-        <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <main id="editor-principal" tabIndex={-1} className="flex min-w-0 flex-1 flex-col overflow-hidden">
           <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col overflow-hidden px-5 md:px-10">
             <input
               ref={tituloRef}
