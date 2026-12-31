@@ -1,0 +1,33 @@
+import config from '@payload-config'
+import type { Metadata } from 'next'
+import { headers } from 'next/headers'
+import { redirect } from 'next/navigation'
+import { getPayload } from 'payload'
+import { aReflexion } from '@/vistas/escribir/tipos'
+import { Editor } from '@/vistas/escribir/Editor'
+
+export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = {
+  title: 'Escribir',
+  robots: { index: false, follow: false },
+}
+
+export default async function EscribirPage() {
+  const payload = await getPayload({ config })
+  const { user } = await payload.auth({ headers: await headers() })
+
+  if (!user) redirect('/admin/login')
+
+  const { docs } = await payload.find({
+    collection: 'reflections',
+    draft: true,
+    sort: '-updatedAt',
+    limit: 200,
+    depth: 0,
+    overrideAccess: false,
+    user,
+  })
+
+  return <Editor iniciales={docs.map(aReflexion)} />
+}
