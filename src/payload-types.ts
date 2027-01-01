@@ -170,7 +170,7 @@ export interface Reflection {
   slug?: string | null;
   content: string;
   /**
-   * Se rellenan con «Pulir con IA» → «Aprobar cambios» o se editan a mano.
+   * Se rellenan con «Pulir con IA» → «Aprobar cambios» o se editan a mano. Debajo de cada texto está su enlace medido y el botón para copiar.
    */
   socialCopies?: {
     linkedin?: string | null;

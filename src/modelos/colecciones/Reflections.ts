@@ -144,30 +144,69 @@ export const Reflections: CollectionConfig = {
       type: 'group',
       label: 'Copys para redes',
       admin: {
-        description: 'Se rellenan con «Pulir con IA» → «Aprobar cambios» o se editan a mano.',
+        description: 'Se rellenan con «Pulir con IA» → «Aprobar cambios» o se editan a mano. Debajo de cada texto está su enlace medido y el botón para copiar.' ,
       },
       fields: [
         { name: 'linkedin', type: 'textarea', label: 'LinkedIn', admin: { rows: 5 } },
+        {
+          name: 'compartirLinkedin',
+          type: 'ui',
+          admin: {
+            components: {
+              // JRL: enlace medido y botones de copiar debajo del texto de LinkedIn
+              Field: {
+                path: '/vistas/admin/CompartirEnAdmin#CompartirCampoEnAdmin',
+                clientProps: { redes: ['linkedin'] },
+              },
+            },
+          },
+        },
         { name: 'x_twitter', type: 'textarea', label: 'X / Twitter', admin: { rows: 5 } },
+        {
+          name: 'compartirX',
+          type: 'ui',
+          admin: {
+            components: {
+              Field: {
+                path: '/vistas/admin/CompartirEnAdmin#CompartirCampoEnAdmin',
+                clientProps: { redes: ['x'] },
+              },
+            },
+          },
+        },
         {
           name: 'instagram_facebook',
           type: 'textarea',
           label: 'Instagram / Facebook',
           admin: { rows: 5 },
         },
-        { name: 'threads', type: 'textarea', label: 'Threads', admin: { rows: 5 } },
-      ],
-    },
-    {
-      name: 'compartirEnlaces',
-      type: 'ui',
-      label: 'Enlaces para compartir',
-      admin: {
-        components: {
-          // JRL: enlaces medidos por red y botones de copiar, justo debajo de «Copys para redes»
-          Field: '/vistas/admin/CompartirEnAdmin#CompartirEnAdmin',
+        {
+          name: 'compartirInstagramFacebook',
+          type: 'ui',
+          admin: {
+            components: {
+              // JRL: mismo texto para Instagram y Facebook, con el enlace propio de cada red
+              Field: {
+                path: '/vistas/admin/CompartirEnAdmin#CompartirCampoEnAdmin',
+                clientProps: { redes: ['instagram', 'facebook'] },
+              },
+            },
+          },
         },
-      },
+        { name: 'threads', type: 'textarea', label: 'Threads', admin: { rows: 5 } },
+        {
+          name: 'compartirThreads',
+          type: 'ui',
+          admin: {
+            components: {
+              Field: {
+                path: '/vistas/admin/CompartirEnAdmin#CompartirCampoEnAdmin',
+                clientProps: { redes: ['threads'] },
+              },
+            },
+          },
+        },
+      ],
     },
     {
       name: 'status',

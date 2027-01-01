@@ -4,31 +4,21 @@ import { useDocumentInfo, useField } from '@payloadcms/ui'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { enlaceSeguimiento, textoParaCompartir, type CampoCopy } from '@/modelos/compartir'
 import type { Red } from '@/modelos/origen'
-import type { CopiasRedes } from '@/modelos/publicacion'
 
-interface FilaRed {
-  clave: Red
-  nombre: string
-  campo: CampoCopy
+const CAMPO_POR_RED: Record<Red, CampoCopy> = {
+  linkedin: 'linkedin',
+  x: 'x_twitter',
+  instagram: 'instagram_facebook',
+  facebook: 'instagram_facebook',
+  threads: 'threads',
 }
 
-// JRL: Instagram y Facebook comparten el texto de su grupo, pero cada uno tiene su propio enlace medido
-const FILAS: FilaRed[] = [
-  { clave: 'linkedin', nombre: 'LinkedIn', campo: 'linkedin' },
-  { clave: 'x', nombre: 'X / Twitter', campo: 'x_twitter' },
-  { clave: 'instagram', nombre: 'Instagram', campo: 'instagram_facebook' },
-  { clave: 'facebook', nombre: 'Facebook', campo: 'instagram_facebook' },
-  { clave: 'threads', nombre: 'Threads', campo: 'threads' },
-]
-
-function copiarAlPortapapeles(texto: string): Promise<boolean> {
-  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-    return navigator.clipboard
-      .writeText(texto)
-      .then(() => true)
-      .catch(() => copiarConTextarea(texto))
-  }
-  return Promise.resolve(copiarConTextarea(texto))
+const NOMBRE_RED: Record<Red, string> = {
+  linkedin: 'LinkedIn',
+  x: 'X / Twitter',
+  instagram: 'Instagram',
+  facebook: 'Facebook',
+  threads: 'Threads',
 }
 
 function copiarConTextarea(texto: string): boolean {
@@ -48,12 +38,27 @@ function copiarConTextarea(texto: string): boolean {
   }
 }
 
+function copiarAlPortapapeles(texto: string): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    return navigator.clipboard
+      .writeText(texto)
+      .then(() => true)
+      .catch(() => copiarConTextarea(texto))
+  }
+  return Promise.resolve(copiarConTextarea(texto))
+}
+
+interface Props {
+  /** Redes cuyo enlace y botones de copiar se muestran debajo de este campo de copy. */
+  redes?: Red[]
+}
+
 /**
- * JRL: bloque «Enlaces para compartir» debajo de Copys para redes en la edición de reflexiones.
- * Muestra el enlace medido por red y copia texto + enlace, aunque la reflexión tenga un borrador
- * más nuevo sin publicar (usa el slug de la versión publicada).
+ * JRL: debajo de cada campo de «Copys para redes» muestra el enlace medido de su red
+ * (Instagram/Facebook comparten texto pero tienen su propio enlace) y los botones para copiar
+ * texto + enlace o solo el enlace. Usa la versión publicada aunque haya un borrador pendiente.
  */
-export function CompartirEnAdmin() {
+export function CompartirCampoEnAdmin({ redes = [] }: Props) {
   const { id, hasPublishedDoc } = useDocumentInfo()
   const slugCampo = useField<string>({ path: 'slug' })
   const linkedin = useField<string>({ path: 'socialCopies.linkedin' })
@@ -74,7 +79,7 @@ export function CompartirEnAdmin() {
     [],
   )
 
-  // JRL: consultamos la versión publicada real (sin borrador) para usar su slug aunque el formulario tenga cambios sin publicar
+  // JRL: consultamos la versión publicada real para usar su slug aunque el formulario tenga cambios sin publicar
   useEffect(() => {
     if (id === undefined || id === null) return
     let cancelado = false
@@ -83,30 +88,31 @@ export function CompartirEnAdmin() {
         if (!respuesta.ok) return null
         const datos = (await respuesta.json().catch(() => null)) as unknown
         if (!datos || typeof datos !== 'object') return null
-        const doc = (datos as { doc?: Record<string, unknown> }).doc ?? (datos as Record<string, unknown>)
-        return doc
+        return (datos as { doc?: Record<string, unknown> }).doc ?? (datos as Record<string, unknown>)
       })
       .then((doc) => {
         if (cancelado) return
-        if (doc && typeof doc.slug === 'string' && doc.slug.trim() && (doc._status === 'published' || doc.status === 'published')) {
+        if (
+          doc &&
+          typeof doc.slug === 'string' &&
+          doc.slug.trim() &&
+          (doc._status === 'published' || doc.status === 'published')
+        ) {
           setSlugPublicada(doc.slug)
           setEstadoPublicada(true)
-        } else if (doc === null) {
-          // JRL: si la consulta falla o no hay doc, no pisamos hasPublishedDoc
-          setEstadoPublicada(null)
-        } else {
+        } else if (doc !== null) {
           setEstadoPublicada(false)
         }
       })
       .catch(() => {
-        // JRL: sin red dejamos el estado que da el contexto del documento
+        // JRL: sin red queda el estado que da el contexto del documento
       })
     return () => {
       cancelado = true
     }
   }, [id])
 
-  const copias: CopiasRedes = useMemo(
+  const copias = useMemo(
     () => ({
       linkedin: typeof linkedin.value === 'string' ? linkedin.value : '',
       x_twitter: typeof xTwitter.value === 'string' ? xTwitter.value : '',
@@ -123,14 +129,15 @@ export function CompartirEnAdmin() {
   ).replace(/\/+$/, '')
 
   // JRL: una reflexión nueva (sin id guardado) todavía no puede tener versión publicada
-  const publicada = id === undefined || id === null ? false : (estadoPublicada ?? Boolean(hasPublishedDoc))
+  const publicada =
+    id === undefined || id === null ? false : (estadoPublicada ?? Boolean(hasPublishedDoc))
   const slug = slugPublicada || (typeof slugCampo.value === 'string' ? slugCampo.value : '')
 
   async function copiar(clave: string, texto: string) {
     setAviso('')
     const ok = await copiarAlPortapapeles(texto)
     if (!ok) {
-      setAviso('No se pudo copiar automáticamente. Seleccioná el enlace y copialo a mano.')
+      setAviso('No se pudo copiar solo. Seleccioná el enlace y copialo a mano.')
       return
     }
     setCopiado(clave)
@@ -138,61 +145,59 @@ export function CompartirEnAdmin() {
     temporizador.current = setTimeout(() => setCopiado(null), 1600)
   }
 
-  return (
-    <div className="reflex-compartir-copys">
-      <p className="reflex-compartir-copys__titulo">Enlaces para compartir</p>
-      <p className="reflex-compartir-copys__ayuda">
-        Cada red tiene su enlace con seguimiento para saber desde dónde llegan los lectores. Usa
-        el texto de «Copys para redes» (lo que ves arriba, aunque todavía no hayas guardado) y
-        pégalo con su enlace.
-      </p>
+  if (redes.length === 0) return null
 
-      {!publicada || !slug ? (
-        <p className="reflex-compartir-copys__nota">
-          Esta reflexión todavía no está publicada. Cuando la publiques, acá aparecen los enlaces
-          de cada red listos para copiar.
+  if (!publicada || !slug || !base) {
+    return (
+      <div className="reflex-compartir-campo">
+        <p className="reflex-compartir-campo__nota">
+          El enlace para compartir se activa cuando la reflexión está publicada.
         </p>
-      ) : !base ? (
-        <p className="reflex-compartir-copys__nota">No se pudo determinar la dirección del sitio.</p>
-      ) : (
-        <div className="reflex-compartir-copys__lista">
-          {FILAS.map(({ clave, nombre, campo }) => {
-            const enlace = enlaceSeguimiento(base, slug, clave)
-            const texto = textoParaCompartir(copias[campo] ?? '', enlace)
-            return (
-              <div key={clave} className="reflex-compartir-fila">
-                <span className="reflex-compartir-fila__red">{nombre}</span>
-                <a
-                  href={enlace}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="reflex-compartir-fila__enlace"
-                  title="Abrir enlace con seguimiento"
-                >
-                  {enlace}
-                </a>
-                <div className="reflex-compartir-fila__acciones">
-                  <button
-                    type="button"
-                    onClick={() => void copiar(`todo-${clave}`, texto)}
-                    className="reflex-ia-admin__boton reflex-ia-admin__boton--primario"
-                    title={`Copiar el texto de ${nombre} con su enlace`}
-                  >
-                    {copiado === `todo-${clave}` ? 'Copiado ✓' : 'Copiar texto + enlace'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void copiar(`enlace-${clave}`, enlace)}
-                    className="reflex-ia-admin__boton"
-                  >
-                    {copiado === `enlace-${clave}` ? 'Copiado ✓' : 'Copiar enlace'}
-                  </button>
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      )}
+      </div>
+    )
+  }
+
+  return (
+    <div className="reflex-compartir-campo">
+      {redes.map((red) => {
+        const campo = CAMPO_POR_RED[red]
+        const enlace = enlaceSeguimiento(base, slug, red)
+        const texto = textoParaCompartir(copias[campo] ?? '', enlace)
+        return (
+          <div key={red} className="reflex-compartir-campo__fila">
+            {redes.length > 1 && (
+              <span className="reflex-compartir-campo__red">{NOMBRE_RED[red]}</span>
+            )}
+            <a
+              href={enlace}
+              target="_blank"
+              rel="noreferrer"
+              className="reflex-compartir-campo__enlace"
+              title="Abrir enlace con seguimiento"
+            >
+              {enlace}
+            </a>
+            <div className="reflex-compartir-campo__acciones">
+              <button
+                type="button"
+                onClick={() => void copiar(`todo-${red}`, texto)}
+                className="reflex-ia-admin__boton reflex-ia-admin__boton--primario"
+                title={`Copiar el texto de ${NOMBRE_RED[red]} con su enlace`}
+              >
+                {copiado === `todo-${red}` ? 'Copiado ✓' : 'Copiar texto + enlace'}
+              </button>
+              <button
+                type="button"
+                onClick={() => void copiar(`enlace-${red}`, enlace)}
+                className="reflex-ia-admin__boton"
+                title={`Copiar solo el enlace de ${NOMBRE_RED[red]}`}
+              >
+                {copiado === `enlace-${red}` ? 'Copiado ✓' : 'Copiar enlace'}
+              </button>
+            </div>
+          </div>
+        )
+      })}
 
       {aviso && (
         <p className="reflex-ia-admin__error" role="alert">
