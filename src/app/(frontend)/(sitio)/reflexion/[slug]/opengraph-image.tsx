@@ -64,7 +64,7 @@ export default async function ImagenArticulo({
             fontSize: 26,
             letterSpacing: 3,
             textTransform: 'uppercase',
-            color: '#b8b3a8',
+            color: '#facc15',
           }}
         >
           {sitioNombre}

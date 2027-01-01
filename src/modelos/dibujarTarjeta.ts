@@ -1,7 +1,14 @@
-import { FAMILIA_TARJETA, calcularDisposicion, type FormatoImagen } from './imagenRedes'
+import {
+  FAMILIA_TARJETA,
+  PALETAS_TARJETA,
+  calcularDisposicion,
+  type FondoTarjeta,
+  type FormatoImagen,
+} from './imagenRedes'
 
 export interface DatosDibujo {
   formato: FormatoImagen
+  fondo?: FondoTarjeta
   titulo: string
   resumen: string
   autor: string
@@ -32,6 +39,7 @@ export async function dibujarTarjeta(
   if (!ctx) throw new Error('El navegador no permitió dibujar el canvas.')
 
   const { formato } = datos
+  const paleta = PALETAS_TARJETA[datos.fondo ?? 'negro']
   canvas.width = formato.ancho
   canvas.height = formato.alto
 
@@ -59,8 +67,8 @@ export async function dibujarTarjeta(
   const foto = await cargarFoto(datos.autorFoto)
   if (signal?.aborted) return
 
-  // Fondo oscuro editorial, igual que las imágenes OG del sitio
-  ctx.fillStyle = '#171717'
+  // Fondo elegido (negro, blanco o amarillo)
+  ctx.fillStyle = paleta.fondo
   ctx.fillRect(0, 0, d.ancho, d.alto)
 
   // Cabecera: foto (o inicial) + autor + nombre del sitio
@@ -86,17 +94,17 @@ export async function dibujarTarjeta(
       altoDibujo,
     )
     ctx.restore()
-    ctx.strokeStyle = 'rgba(245,242,236,0.35)'
+    ctx.strokeStyle = paleta.linea
     ctx.lineWidth = Math.max(1, d.ancho * 0.0015)
     ctx.beginPath()
     ctx.arc(centroX, centroY, radio, 0, Math.PI * 2)
     ctx.stroke()
   } else {
-    ctx.fillStyle = '#f5f2ec'
+    ctx.fillStyle = paleta.avatarFondo
     ctx.beginPath()
     ctx.arc(centroX, centroY, radio, 0, Math.PI * 2)
     ctx.fill()
-    ctx.fillStyle = '#171717'
+    ctx.fillStyle = paleta.avatarTexto
     ctx.font = `700 ${Math.round(d.tamAvatar * 0.42)}px ${familia}`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
@@ -107,7 +115,7 @@ export async function dibujarTarjeta(
   ctx.font = d.fuenteSitio
   const anchoSitio = sitioArriba ? ctx.measureText(sitioArriba).width : 0
 
-  ctx.fillStyle = '#b8b3a8'
+  ctx.fillStyle = paleta.tenue
   ctx.textAlign = 'right'
   ctx.textBaseline = 'middle'
   if (sitioArriba) ctx.fillText(sitioArriba, d.ancho - d.margen, centroY)
@@ -120,14 +128,14 @@ export async function dibujarTarjeta(
       inicioAutor -
       (anchoSitio > 0 ? anchoSitio + Math.round(d.margen * 0.5) : 0),
   )
-  ctx.fillStyle = '#f5f2ec'
+  ctx.fillStyle = paleta.texto
   ctx.font = d.fuenteAutor
   ctx.textAlign = 'left'
   ctx.fillText(autor, inicioAutor, centroY, anchoAutorMaximo)
 
   // Título
   const lhTitulo = d.tamTitulo * 1.14
-  ctx.fillStyle = '#f5f2ec'
+  ctx.fillStyle = paleta.texto
   ctx.font = d.fuenteTitulo
   ctx.textAlign = 'left'
   ctx.textBaseline = 'top'
@@ -138,7 +146,7 @@ export async function dibujarTarjeta(
   // Resumen
   if (d.lineasResumen.length > 0) {
     const lhResumen = d.tamResumen * 1.45
-    ctx.fillStyle = '#cfc9bd'
+    ctx.fillStyle = paleta.resumen
     ctx.font = d.fuenteResumen
     d.lineasResumen.forEach((linea, i) => {
       ctx.fillText(linea, d.margen, d.resumenY + i * lhResumen)
@@ -147,7 +155,7 @@ export async function dibujarTarjeta(
 
   // Pie: línea + dominio principal
   const yLinea = d.yPie - Math.round(d.margen * 0.4)
-  ctx.strokeStyle = 'rgba(245,242,236,0.22)'
+  ctx.strokeStyle = paleta.linea
   ctx.lineWidth = Math.max(1, d.ancho * 0.0016)
   ctx.beginPath()
   ctx.moveTo(d.margen, yLinea)
@@ -155,11 +163,11 @@ export async function dibujarTarjeta(
   ctx.stroke()
 
   ctx.textBaseline = 'middle'
-  ctx.fillStyle = '#f5f2ec'
+  ctx.fillStyle = paleta.texto
   ctx.font = d.fuenteEnlace
   ctx.textAlign = 'left'
   ctx.fillText(datos.hostname, d.margen, d.yPie + d.tamEnlace * 0.55)
-  ctx.fillStyle = '#b8b3a8'
+  ctx.fillStyle = paleta.tenue
   ctx.textAlign = 'right'
   ctx.fillText('→', d.ancho - d.margen, d.yPie + d.tamEnlace * 0.55)
 }

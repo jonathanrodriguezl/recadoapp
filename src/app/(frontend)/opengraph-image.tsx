@@ -44,7 +44,7 @@ export default async function ImagenSitio() {
             fontSize: 26,
             letterSpacing: 4,
             textTransform: 'uppercase',
-            color: '#b8b3a8',
+            color: '#facc15',
           }}
         >
           {host}

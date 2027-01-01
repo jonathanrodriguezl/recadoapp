@@ -783,7 +783,7 @@ export function Editor({ iniciales, urlSitio, autorNombre, autorFoto, sitioTitul
                     <li
                       key={String(r.id)}
                       className={`flex items-start gap-0.5 rounded-lg transition-colors ${
-                        activa ? 'bg-realce' : 'hover:bg-realce/60'
+                        activa ? 'bg-acento/20' : 'hover:bg-realce/60'
                       }`}
                     >
                       <button

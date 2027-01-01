@@ -92,19 +92,19 @@ export default async function EstadisticasPage() {
         </header>
 
         <section className="mt-8 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl border border-borde p-5">
+          <div className="rounded-2xl border border-borde border-t-2 border-t-acento p-5">
             <p className="text-xs uppercase tracking-wider text-tenue">Visitas</p>
             <p className="mt-2 text-3xl font-semibold tracking-tight">
               {resumen.totales.paginas}
             </p>
           </div>
-          <div className="rounded-2xl border border-borde p-5">
+          <div className="rounded-2xl border border-borde border-t-2 border-t-acento p-5">
             <p className="text-xs uppercase tracking-wider text-tenue">Clics de enlaces</p>
             <p className="mt-2 text-3xl font-semibold tracking-tight">
               {resumen.totales.clics}
             </p>
           </div>
-          <div className="rounded-2xl border border-borde p-5">
+          <div className="rounded-2xl border border-borde border-t-2 border-t-acento p-5">
             <p className="text-xs uppercase tracking-wider text-tenue">Suscriptores activos</p>
             <p className="mt-2 text-3xl font-semibold tracking-tight">
               {resumen.totales.suscriptores}

@@ -3,9 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { dibujarTarjeta } from '@/modelos/dibujarTarjeta'
 import {
+  FONDOS_TARJETA,
   FORMATOS_IMAGEN,
   FORMATO_POR_DEFECTO,
   nombreArchivoImagen,
+  type FondoTarjeta,
   type FormatoImagen,
 } from '@/modelos/imagenRedes'
 import { IconoCheck } from './Iconos'
@@ -33,6 +35,7 @@ export function GeneradorImagen({
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [formato, setFormato] = useState<FormatoImagen>(FORMATO_POR_DEFECTO)
+  const [fondo, setFondo] = useState<FondoTarjeta>('negro')
   const [dibujando, setDibujando] = useState(true)
   const [descargada, setDescargada] = useState(false)
   const [error, setError] = useState('')
@@ -60,7 +63,7 @@ export function GeneradorImagen({
 
     dibujarTarjeta(
       canvas,
-      { formato, titulo, resumen, autor, autorFoto, sitioTitulo, hostname },
+      { formato, fondo, titulo, resumen, autor, autorFoto, sitioTitulo, hostname },
       control.signal,
     )
       .then(() => {
@@ -78,7 +81,7 @@ export function GeneradorImagen({
       cancelado = true
       control.abort()
     }
-  }, [formato, titulo, resumen, autor, autorFoto, sitioTitulo, hostname])
+  }, [formato, fondo, titulo, resumen, autor, autorFoto, sitioTitulo, hostname])
 
   function descargar() {
     const canvas = canvasRef.current
@@ -104,6 +107,27 @@ export function GeneradorImagen({
 
   return (
     <div className="space-y-3">
+      <div role="group" aria-label="Fondo de la imagen" className="flex flex-wrap items-center gap-1.5">
+        <span className="text-[11px] font-medium uppercase tracking-wider text-tenue">Fondo</span>
+        {FONDOS_TARJETA.map((opcion) => {
+          const activo = opcion.clave === fondo
+          return (
+            <button
+              key={opcion.clave}
+              type="button"
+              onClick={() => {
+                setFondo(opcion.clave)
+                setDibujando(true)
+              }}
+              aria-pressed={activo}
+              className={`boton h-8 px-2.5 text-xs ${activo ? 'boton-primario' : 'boton-outline'}`}
+            >
+              {opcion.nombre}
+            </button>
+          )
+        })}
+      </div>
+
       <div
         role="group"
         aria-label="Formato de la imagen"

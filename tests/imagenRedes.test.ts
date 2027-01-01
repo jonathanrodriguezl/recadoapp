@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  FONDOS_TARJETA,
   FORMATOS_IMAGEN,
+  PALETAS_TARJETA,
   calcularDisposicion,
   envolverTexto,
   nombreArchivoImagen,
@@ -75,4 +77,16 @@ test('calcularDisposicion hace entrar título y resumen en todos los formatos', 
     }
     assert.ok(d.tituloY >= d.margen + d.tamAvatar, formato.clave)
   }
+})
+
+test('fondos de la tarjeta: negro, blanco y amarillo con su paleta', () => {
+  assert.deepEqual(
+    FONDOS_TARJETA.map((f) => f.clave),
+    ['negro', 'blanco', 'amarillo'],
+  )
+  for (const fondo of FONDOS_TARJETA) {
+    const paleta = PALETAS_TARJETA[fondo.clave]
+    assert.ok(paleta.fondo && paleta.texto && paleta.resumen && paleta.tenue && paleta.linea)
+  }
+  assert.equal(PALETAS_TARJETA.amarillo.fondo, '#facc15')
 })

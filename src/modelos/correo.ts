@@ -46,7 +46,7 @@ export function plantillaCorreo({
             </tr>
             <tr>
               <td style="padding-top:32px;">
-                <a href="${urlSegura}" style="display:inline-block;padding:12px 20px;border-radius:8px;background:#171717;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;">Leer en la web</a>
+                <a href="${urlSegura}" style="display:inline-block;padding:12px 20px;border-radius:8px;background:#facc15;color:#171717;text-decoration:none;font-size:14px;font-weight:600;">Leer en la web</a>
               </td>
             </tr>
             <tr>

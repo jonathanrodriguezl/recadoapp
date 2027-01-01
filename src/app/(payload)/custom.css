@@ -55,21 +55,21 @@
 }
 
 .reflex-accesos__boton:hover {
-  background: var(--theme-elevation-800);
-  border-color: var(--theme-elevation-800);
-  color: var(--theme-elevation-0);
+  background: #facc15;
+  border-color: #facc15;
+  color: #171717;
 }
 
 .reflex-accesos__boton--primario {
   padding: 10px 18px;
-  border-color: var(--theme-elevation-800);
-  background: var(--theme-elevation-800);
-  color: var(--theme-elevation-0);
+  border-color: #facc15;
+  background: #facc15;
+  color: #171717;
 }
 
 .reflex-accesos__boton--primario:hover {
   background: transparent;
-  border-color: var(--theme-elevation-800);
+  border-color: #facc15;
   color: var(--theme-text);
 }
 
@@ -248,9 +248,9 @@
 }
 
 .reflex-compartir-admin__boton:hover {
-  background: var(--theme-elevation-800);
-  border-color: var(--theme-elevation-800);
-  color: var(--theme-elevation-0);
+  background: #facc15;
+  border-color: #facc15;
+  color: #171717;
 }
 
 .reflex-compartir-admin__estado {
@@ -319,9 +319,9 @@
 }
 
 .reflex-ia-admin__boton:hover {
-  background: var(--theme-elevation-800);
-  border-color: var(--theme-elevation-800);
-  color: var(--theme-elevation-0);
+  background: #facc15;
+  border-color: #facc15;
+  color: #171717;
 }
 
 .reflex-ia-admin__boton:disabled {
@@ -331,15 +331,15 @@
 }
 
 .reflex-ia-admin__boton--primario {
-  background: var(--theme-elevation-800);
-  border-color: var(--theme-elevation-800);
-  color: var(--theme-elevation-0);
+  background: #facc15;
+  border-color: #facc15;
+  color: #171717;
 }
 
 .reflex-ia-admin__boton--primario:hover {
   background: transparent;
   color: var(--theme-text);
-  border-color: var(--theme-elevation-800);
+  border-color: #facc15;
 }
 
 .reflex-ia-admin__error,
@@ -682,4 +682,14 @@
   font-size: 12px;
   line-height: 1.5;
   color: var(--theme-elevation-500);
+}
+
+.reflex-imagen-admin__etiqueta {
+  align-self: center;
+  margin-right: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--theme-elevation-600);
 }

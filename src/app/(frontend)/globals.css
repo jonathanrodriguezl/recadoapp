@@ -10,6 +10,9 @@
   --tenue: #6b6b6b;
   --borde: #e7e5e2;
   --realce: #f2f1ef;
+  /* JRL: amarillo como acento de toda la aplicación */
+  --acento: #facc15;
+  --sobre-acento: #171717;
 }
 
 .dark {
@@ -19,6 +22,8 @@
   --tenue: #9b9995;
   --borde: #2d2d2d;
   --realce: #262626;
+  --acento: #facc15;
+  --sobre-acento: #171717;
 }
 
 @theme inline {
@@ -28,6 +33,8 @@
   --color-tenue: var(--tenue);
   --color-borde: var(--borde);
   --color-realce: var(--realce);
+  --color-acento: var(--acento);
+  --color-sobre-acento: var(--sobre-acento);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -45,7 +52,8 @@
   }
 
   ::selection {
-    background: color-mix(in srgb, var(--texto) 16%, transparent);
+    background: var(--acento);
+    color: var(--sobre-acento);
   }
 }
 
@@ -89,8 +97,15 @@
 
   .markdown a {
     text-decoration: underline;
+    text-decoration-thickness: 2px;
     text-underline-offset: 3px;
-    text-decoration-color: color-mix(in srgb, var(--texto) 35%, transparent);
+    text-decoration-color: var(--acento);
+  }
+
+  .markdown a:hover {
+    background: var(--acento);
+    color: var(--sobre-acento);
+    text-decoration-color: transparent;
   }
 
   .markdown strong {
@@ -98,7 +113,7 @@
   }
 
   .markdown blockquote {
-    border-left: 2px solid var(--borde);
+    border-left: 2px solid var(--acento);
     padding-left: 1rem;
     color: var(--tenue);
     font-style: italic;
@@ -174,8 +189,8 @@
   }
 
   .boton-ghost:hover {
-    background: var(--texto);
-    color: var(--fondo);
+    background: var(--acento);
+    color: var(--sobre-acento);
   }
 
   .boton-ghost.boton-tenue {
@@ -189,19 +204,20 @@
   }
 
   .boton-outline:hover {
-    border-color: var(--texto);
-    background: var(--texto);
-    color: var(--fondo);
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
   }
 
   /* Primario: sólido plano de alto contraste; al hover queda solo el contorno */
   .boton-primario {
-    border-color: var(--texto);
-    background: var(--texto);
-    color: var(--fondo);
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
   }
 
   .boton-primario:hover {
+    border-color: var(--acento);
     background: transparent;
     color: var(--texto);
   }

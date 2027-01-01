@@ -29,6 +29,55 @@ export const FORMATOS_IMAGEN: FormatoImagen[] = [
 
 export const FORMATO_POR_DEFECTO = FORMATOS_IMAGEN[1]
 
+export type FondoTarjeta = 'negro' | 'blanco' | 'amarillo'
+
+export const FONDOS_TARJETA: { clave: FondoTarjeta; nombre: string }[] = [
+  { clave: 'negro', nombre: 'Negro' },
+  { clave: 'blanco', nombre: 'Blanco' },
+  { clave: 'amarillo', nombre: 'Amarillo' },
+]
+
+export interface PaletaTarjeta {
+  fondo: string
+  texto: string
+  resumen: string
+  tenue: string
+  linea: string
+  avatarFondo: string
+  avatarTexto: string
+}
+
+/** Paletas de la tarjeta según el fondo elegido; el amarillo es el acento de la app. */
+export const PALETAS_TARJETA: Record<FondoTarjeta, PaletaTarjeta> = {
+  negro: {
+    fondo: '#171717',
+    texto: '#f5f2ec',
+    resumen: '#cfc9bd',
+    tenue: '#b8b3a8',
+    linea: 'rgba(245,242,236,0.22)',
+    avatarFondo: '#f5f2ec',
+    avatarTexto: '#171717',
+  },
+  blanco: {
+    fondo: '#ffffff',
+    texto: '#171717',
+    resumen: '#3f3f3f',
+    tenue: '#6b6b6b',
+    linea: 'rgba(23,23,23,0.15)',
+    avatarFondo: '#facc15',
+    avatarTexto: '#171717',
+  },
+  amarillo: {
+    fondo: '#facc15',
+    texto: '#171717',
+    resumen: '#2f2a12',
+    tenue: '#4a3f0c',
+    linea: 'rgba(23,23,23,0.28)',
+    avatarFondo: '#171717',
+    avatarTexto: '#facc15',
+  },
+}
+
 export function nombreArchivoImagen(slug: string, clave: string): string {
   const base = (slug || 'reflexion')
     .normalize('NFD')

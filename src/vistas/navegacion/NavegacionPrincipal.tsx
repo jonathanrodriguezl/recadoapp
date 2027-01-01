@@ -74,7 +74,7 @@ export function NavegacionPrincipal({ activa, className = '' }: Props) {
                 href={href}
                 title={titulo}
                 aria-current={activaAqui ? 'page' : undefined}
-                className={`${CLASE_PESTANA} ${activaAqui ? 'bg-realce text-texto' : CLASE_INACTIVA}`}
+                className={`${CLASE_PESTANA} ${activaAqui ? 'bg-acento text-sobre-acento hover:bg-acento' : CLASE_INACTIVA}`}
               >
                 <Icono className="hidden sm:block" width={15} height={15} />
                 {texto}

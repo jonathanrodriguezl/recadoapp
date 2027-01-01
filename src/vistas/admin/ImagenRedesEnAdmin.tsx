@@ -4,9 +4,11 @@ import { useField } from '@payloadcms/ui'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { dibujarTarjeta } from '@/modelos/dibujarTarjeta'
 import {
+  FONDOS_TARJETA,
   FORMATOS_IMAGEN,
   FORMATO_POR_DEFECTO,
   nombreArchivoImagen,
+  type FondoTarjeta,
   type FormatoImagen,
 } from '@/modelos/imagenRedes'
 import { resumirTexto } from '@/modelos/markdown'
@@ -33,6 +35,7 @@ export function ImagenRedesEnAdmin() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [formato, setFormato] = useState<FormatoImagen>(FORMATO_POR_DEFECTO)
+  const [fondo, setFondo] = useState<FondoTarjeta>('negro')
   const [autor, setAutor] = useState('')
   const [autorFoto, setAutorFoto] = useState('')
   const [sitioTitulo, setSitioTitulo] = useState('Reflexiones')
@@ -100,7 +103,7 @@ export function ImagenRedesEnAdmin() {
 
     dibujarTarjeta(
       canvas,
-      { formato, titulo, resumen, autor: autorFinal, autorFoto, sitioTitulo, hostname },
+      { formato, fondo, titulo, resumen, autor: autorFinal, autorFoto, sitioTitulo, hostname },
       control.signal,
     )
       .then(() => {
@@ -118,7 +121,7 @@ export function ImagenRedesEnAdmin() {
       cancelado = true
       control.abort()
     }
-  }, [formato, titulo, resumen, autorFinal, autorFoto, sitioTitulo, hostname, hayTitulo])
+  }, [formato, fondo, titulo, resumen, autorFinal, autorFoto, sitioTitulo, hostname, hayTitulo])
 
   function descargar() {
     const canvas = canvasRef.current
@@ -158,6 +161,33 @@ export function ImagenRedesEnAdmin() {
         </p>
       ) : (
         <>
+          <div
+            role="group"
+            aria-label="Fondo de la imagen"
+            className="reflex-imagen-admin__formatos"
+          >
+            <span className="reflex-imagen-admin__etiqueta">Fondo</span>
+            {FONDOS_TARJETA.map((opcion) => {
+              const activo = opcion.clave === fondo
+              return (
+                <button
+                  key={opcion.clave}
+                  type="button"
+                  onClick={() => {
+                    setFondo(opcion.clave)
+                    setDibujando(true)
+                  }}
+                  aria-pressed={activo}
+                  className={`reflex-ia-admin__boton ${
+                    activo ? 'reflex-ia-admin__boton--primario' : ''
+                  }`}
+                >
+                  {opcion.nombre}
+                </button>
+              )
+            })}
+          </div>
+
           <div
             role="group"
             aria-label="Formato de la imagen"

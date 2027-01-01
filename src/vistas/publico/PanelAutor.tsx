@@ -34,7 +34,7 @@ export function PanelAutor({ perfil, eventos }: Props) {
           ) : (
             <div
               aria-hidden="true"
-              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-realce text-xl font-semibold text-tenue"
+              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-acento text-xl font-semibold text-sobre-acento"
             >
               {inicial}
             </div>

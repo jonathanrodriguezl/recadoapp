@@ -48,7 +48,8 @@ export default async function LayoutSitio({ children }: { children: ReactNode })
 
       <header className="border-b border-borde">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4">
-          <Link href="/" className="text-[15px] font-semibold tracking-tight">
+          <Link href="/" className="inline-flex items-center gap-2 text-[15px] font-semibold tracking-tight">
+            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-acento" />
             {sitio.titulo}
           </Link>
           <FormularioSuscripcion compacto />
