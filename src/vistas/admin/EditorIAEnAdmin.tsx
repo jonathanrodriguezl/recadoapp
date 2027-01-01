@@ -20,6 +20,7 @@ const REDES: { clave: CampoCopy; nombre: string }[] = [
 export function EditorIAEnAdmin() {
   const titulo = useField<string>({ path: 'title' })
   const contenido = useField<string>({ path: 'content' })
+  const resumen = useField<string>({ path: 'resumen' })
   const linkedin = useField<string>({ path: 'socialCopies.linkedin' })
   const xTwitter = useField<string>({ path: 'socialCopies.x_twitter' })
   const instagramFacebook = useField<string>({ path: 'socialCopies.instagram_facebook' })
@@ -70,7 +71,14 @@ export function EditorIAEnAdmin() {
         throw new Error(datos?.error ?? 'La IA no respondió bien. Intentá de nuevo.')
       }
 
-      setPropuesta({ polished: datos.polished, socialCopies: datos.socialCopies })
+      if (typeof datos.resumen !== 'string' || !datos.resumen.trim()) {
+        throw new Error('La IA no devolvió el resumen. Intentá de nuevo.')
+      }
+      setPropuesta({
+        polished: datos.polished,
+        resumen: datos.resumen,
+        socialCopies: datos.socialCopies,
+      })
       setAbierto(true)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo pulir el texto.')
@@ -83,6 +91,7 @@ export function EditorIAEnAdmin() {
     if (!propuesta) return
     // JRL: escribimos directo en el estado del formulario de Payload; se guarda con el botón de siempre
     contenido.setValue(propuesta.polished)
+    resumen.setValue(propuesta.resumen)
     linkedin.setValue(propuesta.socialCopies.linkedin)
     xTwitter.setValue(propuesta.socialCopies.x_twitter)
     instagramFacebook.setValue(propuesta.socialCopies.instagram_facebook)
@@ -182,6 +191,15 @@ export function EditorIAEnAdmin() {
                     <p className="reflex-ia-panel__etiqueta">Después</p>
                     <p className="reflex-ia-panel__texto">{propuesta.polished}</p>
                   </div>
+                </div>
+              </section>
+
+              <section>
+                <p className="reflex-ia-panel__etiqueta">Resumen para la imagen</p>
+                <div className="reflex-ia-panel__caja">
+                  <p className="reflex-ia-panel__texto" style={{ fontFamily: 'inherit' }}>
+                    {propuesta.resumen}
+                  </p>
                 </div>
               </section>
 

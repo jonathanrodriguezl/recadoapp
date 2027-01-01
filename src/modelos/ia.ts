@@ -2,6 +2,8 @@ import type { CopiasRedes } from './publicacion'
 
 export interface PropuestaPulido {
   polished: string
+  /** Resumen corto (1 o 2 frases) para usar en la imagen que se comparte en redes. */
+  resumen: string
   socialCopies: CopiasRedes
 }
 
@@ -13,6 +15,11 @@ export const ESQUEMA_PULIDO = {
       type: 'string',
       description:
         'El texto completo corregido y ligeramente pulido, en el mismo idioma, con el mismo markdown y los mismos saltos de párrafo. Sin comentarios, sin comillas alrededor y sin explicaciones.',
+    },
+    resumen: {
+      type: 'string',
+      description:
+        'Resumen de la reflexión en 1 o 2 frases (máximo 200 caracteres), en el mismo idioma y con la voz del autor, sin hashtags ni enlaces. Se usa en la imagen para redes sociales.',
     },
     socialCopies: {
       type: 'object',
@@ -41,7 +48,7 @@ export const ESQUEMA_PULIDO = {
       required: ['linkedin', 'x_twitter', 'instagram_facebook', 'threads'],
     },
   },
-  required: ['polished', 'socialCopies'],
+  required: ['polished', 'resumen', 'socialCopies'],
 } as const
 
 export const SISTEMA_PULIDO = [
@@ -51,7 +58,8 @@ export const SISTEMA_PULIDO = [
   'Tareas:',
   '1. Corrige ortografía, gramática y puntuación sin cambiar el sentido.',
   '2. Embellece ligeramente la fluidez: frases más claras y ritmo más natural, respetando 100 % la voz, el tono, el vocabulario y las ideas del autor. No agregues datos, citas, cifras ni afirmaciones que no estén en el borrador. No lo hagas sonar a plantilla ni a IA. Conserva el idioma original, los saltos de párrafo y el markdown.',
-  '3. Redacta los copys de redes sociales adaptados al contenido, en el mismo idioma y con la misma voz. No inventes datos, enlaces ni etiquetas.',
+  '3. Escribe un resumen de la reflexión en 1 o 2 frases (máximo 200 caracteres), en el mismo idioma y con la misma voz, sin hashtags ni enlaces, para usarlo en la imagen que se comparte en redes.',
+  '4. Redacta los copys de redes sociales adaptados al contenido, en el mismo idioma y con la misma voz. No inventes datos, enlaces ni etiquetas.',
   '',
   'Devuelve exclusivamente el JSON que cumple el esquema indicado.',
 ].join('\n')
@@ -89,6 +97,7 @@ export function revisarPulido(respuesta: string): PropuestaPulido | null {
   const d = dato as Record<string, unknown>
   const copias = d.socialCopies
   if (typeof d.polished !== 'string' || d.polished.trim() === '') return null
+  if (typeof d.resumen !== 'string' || d.resumen.trim() === '') return null
   if (typeof copias !== 'object' || copias === null) return null
 
   const c = copias as Record<string, unknown>
@@ -101,5 +110,5 @@ export function revisarPulido(respuesta: string): PropuestaPulido | null {
     socialCopies[clave] = valor.trim()
   }
 
-  return { polished: d.polished.trim(), socialCopies }
+  return { polished: d.polished.trim(), resumen: d.resumen.trim(), socialCopies }
 }

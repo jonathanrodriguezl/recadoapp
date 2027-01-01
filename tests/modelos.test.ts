@@ -28,13 +28,15 @@ test('revisarPulido acepta JSON válido y también con bloque de código', () =>
     instagram_facebook: 'Instagram',
     threads: 'Threads',
   }
-  const valido = JSON.stringify({ polished: '  Texto pulido  ', socialCopies: copias })
+  const valido = JSON.stringify({ polished: '  Texto pulido  ', resumen: ' Resumen corto ', socialCopies: copias })
   assert.deepEqual(revisarPulido(valido), {
     polished: 'Texto pulido',
+    resumen: 'Resumen corto',
     socialCopies: copias,
   })
   assert.deepEqual(revisarPulido('```json\n' + valido + '\n```'), {
     polished: 'Texto pulido',
+    resumen: 'Resumen corto',
     socialCopies: copias,
   })
 })
@@ -46,6 +48,7 @@ test('revisarPulido rechaza respuestas incompletas o inválidas', () => {
     revisarPulido(
       JSON.stringify({
         polished: '',
+        resumen: 'Resumen',
         socialCopies: { linkedin: 'a', x_twitter: 'b', instagram_facebook: 'c', threads: 'd' },
       }),
     ),
@@ -55,6 +58,7 @@ test('revisarPulido rechaza respuestas incompletas o inválidas', () => {
     revisarPulido(
       JSON.stringify({
         polished: 'ok',
+        resumen: 'Resumen',
         socialCopies: { linkedin: 'a', x_twitter: 'b', instagram_facebook: 'c', threads: '' },
       }),
     ),

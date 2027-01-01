@@ -7,21 +7,42 @@ import {
   enlaceSeguimiento,
   textoParaCompartir,
 } from '@/modelos/compartir'
+import { resumirTexto } from '@/modelos/markdown'
 import type { CopiasRedes } from './tipos'
+import { GeneradorImagen } from './GeneradorImagen'
 import { IconoCheck, IconoCerrar, IconoCopiar } from './Iconos'
 
 interface Props {
   slug: string
+  titulo: string
+  resumen: string
+  contenido: string
+  autor: string
+  autorFoto: string
+  sitioTitulo: string
   publicada: boolean
   copias: CopiasRedes
   urlSitio: string
   onCerrar: () => void
-  /** Genera los copys con IA cuando la reflexión publicada todavía no tiene texto para esta red. */
+  /** Genera los copys y el resumen con IA cuando todavía no están cargados. */
   onGenerarCopys?: () => void
 }
 
 /** Panel para elegir red, copiar el texto con el enlace medido y ver a dónde redirige. */
-export function PanelCompartir({ slug, publicada, copias, urlSitio, onCerrar, onGenerarCopys }: Props) {
+export function PanelCompartir({
+  slug,
+  titulo,
+  resumen,
+  contenido,
+  autor,
+  autorFoto,
+  sitioTitulo,
+  publicada,
+  copias,
+  urlSitio,
+  onCerrar,
+  onGenerarCopys,
+}: Props) {
   const [redActiva, setRedActiva] = useState(REDES_COMPARTIR[0].clave)
   const [copiado, setCopiado] = useState<'todo' | 'enlace' | null>(null)
   const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -39,6 +60,8 @@ export function PanelCompartir({ slug, publicada, copias, urlSitio, onCerrar, on
   const listo = publicada && Boolean(slug)
   const textoCompleto = listo ? textoParaCompartir(copy, enlace) : copy.trim()
   const destino = slug ? enlaceArticuloConUtm(urlSitio, slug, red.clave) : ''
+  // JRL: si la reflexión todavía no tiene resumen de IA, la imagen usa un extracto del contenido
+  const resumenFinal = resumen.trim() || resumirTexto(contenido, 150)
 
   async function copiar(tipo: 'todo' | 'enlace', texto: string) {
     if (!texto) return
@@ -162,6 +185,42 @@ export function PanelCompartir({ slug, publicada, copias, urlSitio, onCerrar, on
               Cada clic queda registrado con la red de origen y se ve en Estadísticas.
             </p>
           </div>
+        </section>
+
+        <section>
+          <h2 className="mb-2 text-xs font-medium uppercase tracking-wider text-tenue">
+            Imagen para redes
+          </h2>
+          <p className="mb-3 text-xs leading-5 text-tenue">
+            Tarjeta lista para subir con tu título, resumen, autor y el enlace a {sitioTitulo}.
+            Elegí el tamaño de la red y descargala en PNG.
+          </p>
+          {!resumen.trim() && (
+            <div className="mb-3 rounded-xl border border-dashed border-borde p-3">
+              <p className="text-xs leading-5 text-tenue">
+                Ahora usa un extracto del texto. Generá el resumen con IA para que quede más breve
+                y con tu voz.
+              </p>
+              {onGenerarCopys && (
+                <button
+                  type="button"
+                  onClick={onGenerarCopys}
+                  className="boton boton-outline mt-3 h-9 px-3 text-xs"
+                >
+                  Generar resumen con IA
+                </button>
+              )}
+            </div>
+          )}
+          <GeneradorImagen
+            titulo={titulo}
+            resumen={resumenFinal}
+            autor={autor}
+            autorFoto={autorFoto}
+            sitioTitulo={sitioTitulo}
+            urlSitio={urlSitio}
+            slug={slug || 'reflexion'}
+          />
         </section>
       </div>
 

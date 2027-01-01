@@ -70,13 +70,22 @@ function fechaLista(iso: string): string {
 
 const esperar = (ms: number) => new Promise<void>((resolver) => setTimeout(resolver, ms))
 
-export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSitio: string }) {
+interface PropsEditor {
+  iniciales: Reflexion[]
+  urlSitio: string
+  autorNombre: string
+  autorFoto: string
+  sitioTitulo: string
+}
+
+export function Editor({ iniciales, urlSitio, autorNombre, autorFoto, sitioTitulo }: PropsEditor) {
   const primera = iniciales[0]
 
   const [reflexiones, setReflexiones] = useState<Reflexion[]>(iniciales)
   const [id, setId] = useState<string | number | null>(primera?.id ?? null)
   const [titulo, setTitulo] = useState(primera?.title ?? '')
   const [contenido, setContenido] = useState(primera?.content ?? '')
+  const [resumen, setResumen] = useState(primera?.resumen ?? '')
   const [copias, setCopias] = useState<CopiasRedes>(primera?.socialCopies ?? COPIAS_VACIAS)
   const [publicada, setPublicada] = useState(primera?.publicada ?? false)
   const [slug, setSlug] = useState(primera?.slug ?? '')
@@ -101,10 +110,11 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
 
   const idRef = useRef<string | number | null>(id)
   const datosRef = useRef({ titulo, contenido })
+  const resumenRef = useRef(primera?.resumen ?? '')
   const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null)
   const guardandoRef = useRef(false)
   const pendienteRef = useRef(false)
-  const extraPendienteRef = useRef<{ socialCopies?: CopiasRedes } | undefined>(undefined)
+  const extraPendienteRef = useRef<{ socialCopies?: CopiasRedes; resumen?: string } | undefined>(undefined)
   const cambioPendienteRef = useRef(false)
   const cambiandoRef = useRef(false)
   const tituloRef = useRef<HTMLInputElement>(null)
@@ -128,11 +138,13 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
   }, [])
 
   const guardarBorrador = useCallback(
-    async function guardar(extra?: { socialCopies?: CopiasRedes }): Promise<Reflexion | null> {
+    async function guardar(extra?: { socialCopies?: CopiasRedes; resumen?: string }): Promise<Reflexion | null> {
       if (guardandoRef.current) {
         pendienteRef.current = true
         // JRL: si el guardado en curso termina antes de que salga este, no se pierden los copys aprobados
-        if (extra?.socialCopies) extraPendienteRef.current = extra
+        if (extra?.socialCopies || extra?.resumen) {
+          extraPendienteRef.current = { ...(extraPendienteRef.current ?? {}), ...extra }
+        }
         return null
       }
 
@@ -152,6 +164,7 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
       const cuerpoBase = {
         title: snapshot.titulo,
         content: snapshot.contenido,
+        resumen: extras?.resumen ?? resumenRef.current,
         ...(extras?.socialCopies ? { socialCopies: extras.socialCopies } : {}),
       }
 
@@ -196,6 +209,7 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
             ...guardada,
             title: snapshot.titulo,
             content: snapshot.contenido,
+            resumen: extras?.resumen ?? guardada.resumen,
             socialCopies: extras?.socialCopies ?? guardada.socialCopies,
             updatedAt: guardada.updatedAt || new Date().toISOString(),
           }),
@@ -278,6 +292,8 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
       setId(r.id)
       setTitulo(r.title)
       setContenido(r.content)
+      setResumen(r.resumen)
+      resumenRef.current = r.resumen
       setCopias(r.socialCopies)
       setPublicada(r.publicada)
       setSlug(r.slug)
@@ -311,6 +327,8 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
       setId(null)
       setTitulo('')
       setContenido('')
+      setResumen('')
+      resumenRef.current = ''
       setCopias(COPIAS_VACIAS)
       setPublicada(false)
       setSlug('')
@@ -348,11 +366,15 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
         | (PropuestaPulido & { error?: string })
         | null
 
-      if (!respuesta.ok || !datos?.polished || !datos.socialCopies) {
+      if (!respuesta.ok || !datos?.polished || !datos.resumen || !datos.socialCopies) {
         throw new Error(datos?.error ?? 'La IA no respondió bien. Intenta de nuevo.')
       }
 
-      setPropuesta({ polished: datos.polished, socialCopies: datos.socialCopies })
+      setPropuesta({
+        polished: datos.polished,
+        resumen: datos.resumen,
+        socialCopies: datos.socialCopies,
+      })
       setPanelCompartir(false)
       setPanelAbierto(true)
     } catch (error) {
@@ -367,14 +389,16 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
     const actual = propuesta
     if (temporizador.current) clearTimeout(temporizador.current)
     datosRef.current = { titulo: datosRef.current.titulo, contenido: actual.polished }
+    resumenRef.current = actual.resumen
     setContenido(actual.polished)
+    setResumen(actual.resumen)
     setCopias(actual.socialCopies)
     setPropuesta(null)
     setPanelAbierto(false)
     setErrorIA(null)
     setAprobando(true)
     try {
-      await guardarBorrador({ socialCopies: actual.socialCopies })
+      await guardarBorrador({ socialCopies: actual.socialCopies, resumen: actual.resumen })
     } finally {
       setAprobando(false)
     }
@@ -402,6 +426,7 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
       const cuerpo = {
         title: titulo,
         content: contenido,
+        resumen: resumenRef.current,
         socialCopies: copias,
         status: 'published',
         _status: 'published',
@@ -439,6 +464,7 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
           ...guardada,
           title: titulo,
           content: contenido,
+          resumen: resumenRef.current,
           socialCopies: copias,
         }),
       )
@@ -840,6 +866,12 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
         ) : panelCompartir ? (
           <PanelCompartir
             slug={slug}
+            titulo={titulo}
+            resumen={resumen}
+            contenido={contenido}
+            autor={autorNombre}
+            autorFoto={autorFoto}
+            sitioTitulo={sitioTitulo}
             publicada={publicada}
             copias={copias}
             urlSitio={urlSitio}

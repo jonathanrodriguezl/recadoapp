@@ -89,6 +89,17 @@ export function PanelIA({ antes, propuesta, aprobando, onCerrar, onAprobar }: Pr
           </div>
         </section>
 
+        {propuesta.resumen && (
+          <section>
+            <h2 className="mb-2 text-xs font-medium uppercase tracking-wider text-tenue">
+              Resumen para la imagen
+            </h2>
+            <p className="rounded-xl border border-borde bg-fondo p-3 text-[13px] leading-6">
+              {propuesta.resumen}
+            </p>
+          </section>
+        )}
+
         <section>
           <h2 className="mb-2 text-xs font-medium uppercase tracking-wider text-tenue">
             Copys para redes

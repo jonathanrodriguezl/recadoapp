@@ -170,6 +170,10 @@ export interface Reflection {
   slug?: string | null;
   content: string;
   /**
+   * Lo genera «Pulir con IA». Se usa en la imagen para redes; si está vacío se usa un extracto del contenido.
+   */
+  resumen?: string | null;
+  /**
    * Se rellenan con «Pulir con IA» → «Aprobar cambios» o se editan a mano. Debajo de cada texto está su enlace medido y el botón para copiar.
    */
   socialCopies?: {
@@ -373,6 +377,7 @@ export interface ReflectionsSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
   content?: T;
+  resumen?: T;
   socialCopies?:
     | T
     | {

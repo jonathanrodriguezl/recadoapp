@@ -129,6 +129,16 @@ export const Reflections: CollectionConfig = {
       },
     },
     {
+      name: 'resumen',
+      type: 'textarea',
+      label: 'Resumen para redes (IA)',
+      admin: {
+        rows: 3,
+        description:
+          'Lo genera «Pulir con IA». Se usa en la imagen para redes; si está vacío se usa un extracto del contenido.',
+      },
+    },
+    {
       name: 'editorIA',
       type: 'ui',
       label: 'Editor con IA',

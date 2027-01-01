@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { getPayload } from 'payload'
+import { obtenerPerfil, obtenerSitio } from '@/modelos/consulta'
 import { aReflexion } from '@/vistas/escribir/tipos'
 import { Editor } from '@/vistas/escribir/Editor'
 
@@ -19,15 +20,19 @@ export default async function EscribirPage() {
 
   if (!user) redirect('/admin/login')
 
-  const { docs } = await payload.find({
-    collection: 'reflections',
-    draft: true,
-    sort: '-updatedAt',
-    limit: 200,
-    depth: 0,
-    overrideAccess: false,
-    user,
-  })
+  const [{ docs }, perfil, sitio] = await Promise.all([
+    payload.find({
+      collection: 'reflections',
+      draft: true,
+      sort: '-updatedAt',
+      limit: 200,
+      depth: 0,
+      overrideAccess: false,
+      user,
+    }),
+    obtenerPerfil(payload),
+    obtenerSitio(payload),
+  ])
 
   const urlSitio = (
     process.env.NEXT_PUBLIC_SITE_URL ??
@@ -36,5 +41,13 @@ export default async function EscribirPage() {
       : 'http://localhost:3000')
   ).replace(/\/+$/, '')
 
-  return <Editor iniciales={docs.map(aReflexion)} urlSitio={urlSitio} />
+  return (
+    <Editor
+      iniciales={docs.map(aReflexion)}
+      urlSitio={urlSitio}
+      autorNombre={perfil.nombre}
+      autorFoto={perfil.foto}
+      sitioTitulo={sitio.titulo}
+    />
+  )
 }

@@ -7,6 +7,8 @@ export interface Reflexion {
   title: string
   slug: string
   content: string
+  /** Resumen corto generado por IA para la imagen de redes. */
+  resumen: string
   status: 'draft' | 'published'
   /** true solo si la versión publicada está al día (sin un borrador posterior pendiente). */
   publicada: boolean
@@ -44,6 +46,7 @@ export function aReflexion(doc: unknown): Reflexion {
     title: aTexto(d.title),
     slug: aTexto(d.slug),
     content: aTexto(d.content),
+    resumen: aTexto(d.resumen),
     status,
     publicada: status === 'published' && estadoInterno === 'published',
     socialCopies: {
