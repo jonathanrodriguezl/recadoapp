@@ -150,6 +150,17 @@ export const Reflections: CollectionConfig = {
       },
     },
     {
+      name: 'imagenRedes',
+      type: 'ui',
+      label: 'Imagen para redes',
+      admin: {
+        components: {
+          // JRL: generador de la tarjeta PNG para redes, integrado en la edición del admin
+          Field: '/vistas/admin/ImagenRedesEnAdmin#ImagenRedesEnAdmin',
+        },
+      },
+    },
+    {
       name: 'socialCopies',
       type: 'group',
       label: 'Copys para redes',
