@@ -3,6 +3,7 @@ import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
+import { Campaigns } from './modelos/colecciones/Campaigns'
 import { Eventos } from './modelos/colecciones/Eventos'
 import { Reflections } from './modelos/colecciones/Reflections'
 import { Subscribers } from './modelos/colecciones/Subscribers'
@@ -76,9 +77,11 @@ export default buildConfig({
       afterNavLinks: ['/vistas/admin/BotonEditor#EnlaceEditor'],
     },
   },
-  collections: [Users, Reflections, Subscribers, Visits, Eventos],
+  collections: [Users, Reflections, Subscribers, Visits, Eventos, Campaigns],
   globals: [Perfil, Sitio],
   editor: lexicalEditor(),
+  // JRL: el playground de GraphQL no se expone en producción
+  graphQL: { disablePlaygroundInProduction: true },
   secret: process.env.PAYLOAD_SECRET ?? '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),

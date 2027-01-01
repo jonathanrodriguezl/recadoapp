@@ -7,7 +7,7 @@ import {
 } from '../src/modelos/compartir.ts'
 import { agregarEstadisticas } from '../src/modelos/estadisticas.ts'
 import { revisarPulido } from '../src/modelos/ia.ts'
-import { renderizarMarkdown, textoPlano } from '../src/modelos/markdown.ts'
+import { renderizarMarkdown, resumirTexto, textoPlano } from '../src/modelos/markdown.ts'
 import {
   esRed,
   normalizarOrigen,
@@ -78,7 +78,7 @@ test('renderizarMarkdown escapa HTML y formatea lo básico', () => {
 test('renderizarMarkdown solo convierte enlaces http(s)', () => {
   assert.match(
     renderizarMarkdown('[web](https://ejemplo.com)'),
-    /<a href="https:\/\/ejemplo\.com" target="_blank" rel="noopener noreferrer nofollow">web<\/a>/,
+    /<a href="https:\/\/ejemplo\.com" target="_blank" rel="noopener noreferrer">web<\/a>/,
   )
   assert.ok(!renderizarMarkdown('[malo](javascript:alert(1))').includes('<a '))
 })
@@ -143,4 +143,20 @@ test('textoPlano limpia marcas de markdown para extractos', () => {
     textoPlano('## Título\n\nHola **mundo** con [enlace](https://ejemplo.com).\n\n- punto'),
     'Título Hola mundo con enlace. punto',
   )
+})
+
+test('renderizarMarkdown degrada títulos con nivelMinimo para no duplicar el h1', () => {
+  const html = renderizarMarkdown('# Título\n\n## Sección', { nivelMinimo: 2 })
+  assert.match(html, /<h2>Título<\/h2>/)
+  assert.match(html, /<h3>Sección<\/h3>/)
+  assert.ok(!html.includes('<h1>'))
+})
+
+test('resumirTexto corta en un espacio y agrega puntos suspensivos', () => {
+  const texto = 'Una reflexión sobre el silencio y las ideas que aparecen cuando dejamos de hacer ruido'
+  const resumen = resumirTexto(texto, 40)
+  assert.ok(resumen.endsWith('…'))
+  assert.ok(resumen.length <= 41)
+  assert.equal(resumirTexto('Corto', 40), 'Corto')
+  assert.ok(!/\s…$/.test(resumen))
 })

@@ -3,10 +3,15 @@ import { getPayload } from 'payload'
 import { enlaceArticuloConUtm } from '@/modelos/compartir'
 import { buscarPublicadaPorSlug } from '@/modelos/consulta'
 import { esRed } from '@/modelos/origen'
+import { urlSitioPublica } from '@/modelos/sitioUrl'
 
 export const dynamic = 'force-dynamic'
 
 const UN_MES_EN_SEGUNDOS = 60 * 60 * 24 * 30
+
+// JRL: los bots y previsualizadores de redes no cuentan como clics reales
+const BOT_REGEX =
+  /bot|crawler|spider|preview|facebookexternalhit|whatsapp|telegram|slackbot|discord|linkedinbot|twitterbot|embedly|quora link preview|pinterest/i
 
 /**
  * Enlace corto de compartir: registra el clic por red, deja la cookie de primer toque
@@ -17,7 +22,8 @@ export async function GET(
   { params }: { params: Promise<{ slug: string; red: string }> },
 ) {
   const { slug, red } = await params
-  const origenUrl = new URL(req.url).origin
+  // JRL: usamos siempre el dominio canónico configurado, nunca el Host de la petición
+  const origenUrl = urlSitioPublica()
   const aInicio = new URL('/', origenUrl)
 
   if (!esRed(red)) return Response.redirect(aInicio, 302)
@@ -26,17 +32,20 @@ export async function GET(
   const reflexion = await buscarPublicadaPorSlug(payload, slug)
   if (!reflexion) return Response.redirect(aInicio, 302)
 
+  const usuarioAgente = req.headers.get('user-agent') ?? ''
   try {
-    await payload.create({
-      collection: 'visits',
-      data: {
-        tipo: 'clic',
-        red,
-        slug: reflexion.slug,
-        referrer: (req.headers.get('referer') ?? '').slice(0, 500),
-      },
-      overrideAccess: true,
-    })
+    if (!BOT_REGEX.test(usuarioAgente)) {
+      await payload.create({
+        collection: 'visits',
+        data: {
+          tipo: 'clic',
+          red,
+          slug: reflexion.slug,
+          referrer: (req.headers.get('referer') ?? '').slice(0, 500),
+        },
+        overrideAccess: true,
+      })
+    }
   } catch (error) {
     // JRL: si falla el registro no rompemos el enlace; igual redirigimos al artículo
     payload.logger.error(

@@ -16,12 +16,16 @@ function enLinea(texto: string): string {
     .replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, '<em>$1</em>')
     .replace(
       /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
-      '<a href="$2" target="_blank" rel="noopener noreferrer nofollow">$1</a>',
+      '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>',
     )
 }
 
-/** Markdown básico (títulos, párrafos, listas, citas, negrita, cursiva, enlaces y código) a HTML seguro. */
-export function renderizarMarkdown(markdown: string): string {
+/**
+ * Markdown básico (títulos, párrafos, listas, citas, negrita, cursiva, enlaces y código) a HTML seguro.
+ * `nivelMinimo: 2` degrada los títulos un nivel para que `#` sea `<h2>` cuando la página ya tiene su `<h1>`.
+ */
+export function renderizarMarkdown(markdown: string, opciones?: { nivelMinimo?: number }): string {
+  const desplazamiento = Math.max(0, (opciones?.nivelMinimo ?? 1) - 1)
   const lineas = markdown.replace(/\r\n?/g, '\n').split('\n')
   const salida: string[] = []
   let parrafo: string[] = []
@@ -60,10 +64,10 @@ export function renderizarMarkdown(markdown: string): string {
       continue
     }
 
-    const titulo = /^(#{1,4})\s+(.+)$/.exec(limpia)
+    const titulo = /^(#{1,6})\s+(.+)$/.exec(limpia)
     if (titulo) {
       cerrarTodo()
-      const nivel = titulo[1].length
+      const nivel = Math.min(6, titulo[1].length + desplazamiento)
       salida.push(`<h${nivel}>${enLinea(escaparHtml(titulo[2]))}</h${nivel}>`)
       continue
     }
@@ -129,4 +133,17 @@ export function textoPlano(markdown: string): string {
     .replace(/[*_`~]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
+}
+
+/** Extracto de texto plano cortado en un espacio, con puntos suspensivos si se recorta. */
+export function resumirTexto(markdown: string, maximo = 160): string {
+  const texto = textoPlano(markdown)
+  if (texto.length <= maximo) return texto
+  const corte = texto.slice(0, maximo)
+  const ultimoEspacio = corte.lastIndexOf(' ')
+  const base = (ultimoEspacio > maximo * 0.6 ? corte.slice(0, ultimoEspacio) : corte).replace(
+    /[\s,.;:]+$/,
+    '',
+  )
+  return `${base}…`
 }

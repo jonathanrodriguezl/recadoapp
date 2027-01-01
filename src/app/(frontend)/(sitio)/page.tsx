@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { getPayload } from 'payload'
 import { listarPublicadas, obtenerSitio } from '@/modelos/consulta'
 import { formatearFecha } from '@/modelos/fecha'
-import { textoPlano } from '@/modelos/markdown'
+import { resumirTexto } from '@/modelos/markdown'
 import { FormularioSuscripcion } from '@/vistas/publico/FormularioSuscripcion'
 
 export const dynamic = 'force-dynamic'
@@ -35,19 +35,24 @@ export default async function InicioPage() {
             {reflexiones.map((r) => (
               <li key={String(r.id)} className="py-7 first:pt-4">
                 <article>
-                  <time
-                    dateTime={r.publishedAt ?? undefined}
-                    className="text-xs uppercase tracking-wider text-tenue"
-                  >
-                    {formatearFecha(r.publishedAt)}
-                  </time>
+                  {r.publishedAt && (
+                    <time
+                      dateTime={r.publishedAt}
+                      className="text-xs uppercase tracking-wider text-tenue"
+                    >
+                      {formatearFecha(r.publishedAt)}
+                    </time>
+                  )}
                   <h2 className="mt-2 text-xl font-semibold tracking-tight md:text-2xl">
-                    <Link href={`/reflexion/${r.slug}`} className="hover:underline hover:underline-offset-4">
+                    <Link
+                      href={`/reflexion/${r.slug}`}
+                      className="hover:underline hover:underline-offset-4"
+                    >
                       {r.title}
                     </Link>
                   </h2>
                   <p className="mt-2 line-clamp-3 text-[15px] leading-7 text-tenue">
-                    {textoPlano(r.content).slice(0, 220)}
+                    {resumirTexto(r.content, 220)}
                   </p>
                   <Link
                     href={`/reflexion/${r.slug}`}

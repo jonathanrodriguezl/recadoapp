@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { getPayload } from 'payload'
 import type { ReactNode } from 'react'
 import { listarProximosEventos, obtenerPerfil, obtenerSitio } from '@/modelos/consulta'
+import { urlSitioPublica } from '@/modelos/sitioUrl'
 import { FormularioSuscripcion } from '@/vistas/publico/FormularioSuscripcion'
 import { PanelAutor } from '@/vistas/publico/PanelAutor'
 
@@ -16,8 +17,35 @@ export default async function LayoutSitio({ children }: { children: ReactNode })
     listarProximosEventos(payload),
   ])
 
+  const enlacePerfil = /^https?:\/\//i.test(perfil.enlace) ? perfil.enlace : undefined
+  const imagenPerfil = /^https?:\/\//i.test(perfil.foto) ? perfil.foto : undefined
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        name: sitio.titulo,
+        description: sitio.bajada,
+        url: urlSitioPublica(),
+        inLanguage: 'es',
+      },
+      {
+        '@type': 'Person',
+        name: perfil.nombre,
+        ...(perfil.frase ? { description: perfil.frase } : {}),
+        ...(imagenPerfil ? { image: imagenPerfil } : {}),
+        ...(enlacePerfil ? { url: enlacePerfil } : {}),
+      },
+    ],
+  }
+
   return (
     <div className="flex min-h-dvh flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+      />
+
       <header className="border-b border-borde">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4">
           <Link href="/" className="text-[15px] font-semibold tracking-tight">

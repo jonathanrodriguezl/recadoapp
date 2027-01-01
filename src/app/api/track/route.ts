@@ -33,7 +33,8 @@ export async function POST(req: Request) {
     })
     return Response.json({ ok: true })
   } catch (error) {
-    console.error('[tracking]', error)
+    // JRL: solo el mensaje, sin detalles de la consulta
+    console.error('[tracking]', error instanceof Error ? error.message : 'error desconocido')
     return Response.json({ ok: false }, { status: 500 })
   }
 }

@@ -148,6 +148,18 @@ export const Reflections: CollectionConfig = {
       ],
     },
     {
+      name: 'compartirRedes',
+      type: 'ui',
+      label: 'Compartir en redes',
+      admin: {
+        position: 'sidebar',
+        components: {
+          // JRL: bloque con los enlaces por red para copiar cuando la reflexión ya está publicada
+          Field: '/vistas/admin/CompartirEnAdmin#CompartirEnAdmin',
+        },
+      },
+    },
+    {
       name: 'status',
       type: 'select',
       label: 'Estado',

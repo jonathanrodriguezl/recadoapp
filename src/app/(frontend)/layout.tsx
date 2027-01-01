@@ -4,6 +4,7 @@ import { Inter, JetBrains_Mono } from 'next/font/google'
 import { getPayload } from 'payload'
 import type { ReactNode } from 'react'
 import { obtenerSitio } from '@/modelos/consulta'
+import { urlSitioPublica } from '@/modelos/sitioUrl'
 import './globals.css'
 
 const inter = Inter({
@@ -18,17 +19,37 @@ const jetbrains = JetBrains_Mono({
   display: 'swap',
 })
 
-// JRL: título y descripción salen del global «sitio» para que Jona pueda poner el nombre que quiera
+// JRL: título, descripción, canonical, Open Graph, Twitter y RSS salen del global «sitio»
 export async function generateMetadata(): Promise<Metadata> {
   try {
     const payload = await getPayload({ config })
     const sitio = await obtenerSitio(payload)
+    const base = urlSitioPublica()
     return {
+      metadataBase: new URL(base),
       title: {
         default: sitio.titulo,
         template: `%s · ${sitio.titulo}`,
       },
       description: sitio.bajada,
+      applicationName: sitio.titulo,
+      alternates: {
+        canonical: '/',
+        types: { 'application/rss+xml': '/feed.xml' },
+      },
+      openGraph: {
+        type: 'website',
+        siteName: sitio.titulo,
+        title: sitio.titulo,
+        description: sitio.bajada,
+        url: '/',
+        locale: 'es_ES',
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: sitio.titulo,
+        description: sitio.bajada,
+      },
     }
   } catch {
     return { title: 'Reflexiones' }

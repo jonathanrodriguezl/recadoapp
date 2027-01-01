@@ -1,3 +1,4 @@
+import { CompartirEnAdmin as CompartirEnAdmin_ae2de306e1685495f1e08a39f82c90db } from '../../../vistas/admin/CompartirEnAdmin'
 import { FotoPerfil as FotoPerfil_1114e64ed2dae9b39bfdded8216c84ea } from '../../../vistas/admin/FotoPerfil'
 import { EnlaceEditor as EnlaceEditor_61279742ad74d3538082c53269c57f52 } from '../../../vistas/admin/BotonEditor'
 import { BotonEditor as BotonEditor_61279742ad74d3538082c53269c57f52 } from '../../../vistas/admin/BotonEditor'
@@ -5,6 +6,7 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "/vistas/admin/CompartirEnAdmin#CompartirEnAdmin": CompartirEnAdmin_ae2de306e1685495f1e08a39f82c90db,
   "/vistas/admin/FotoPerfil#FotoPerfil": FotoPerfil_1114e64ed2dae9b39bfdded8216c84ea,
   "/vistas/admin/BotonEditor#EnlaceEditor": EnlaceEditor_61279742ad74d3538082c53269c57f52,
   "/vistas/admin/BotonEditor#BotonEditor": BotonEditor_61279742ad74d3538082c53269c57f52,

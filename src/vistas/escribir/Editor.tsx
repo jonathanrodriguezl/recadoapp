@@ -9,6 +9,13 @@ import {
   type CopiasRedes,
   type Reflexion,
 } from './tipos'
+import {
+  REDES_COMPARTIR,
+  enlaceSeguimiento,
+  textoParaCompartir,
+  type CampoCopy,
+} from '@/modelos/compartir'
+import type { Red } from '@/modelos/origen'
 import { PanelCompartir } from './PanelCompartir'
 import { PanelIA } from './PanelIA'
 import { NavegacionPrincipal } from '@/vistas/navegacion/NavegacionPrincipal'
@@ -84,6 +91,8 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
   const [propuesta, setPropuesta] = useState<PropuestaPulido | null>(null)
   const [panelAbierto, setPanelAbierto] = useState(false)
   const [panelCompartir, setPanelCompartir] = useState(false)
+  const [copiadoBarra, setCopiadoBarra] = useState<string | null>(null)
+  const temporizadorCopia = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [cargandoIA, setCargandoIA] = useState(false)
   const [aprobando, setAprobando] = useState(false)
   const [publicando, setPublicando] = useState(false)
@@ -103,6 +112,7 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
   useEffect(
     () => () => {
       if (temporizador.current) clearTimeout(temporizador.current)
+      if (temporizadorCopia.current) clearTimeout(temporizadorCopia.current)
     },
     [],
   )
@@ -452,6 +462,34 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
     setPanelCompartir(true)
   }
 
+  function marcarCopiado(clave: string) {
+    setCopiadoBarra(clave)
+    if (temporizadorCopia.current) clearTimeout(temporizadorCopia.current)
+    temporizadorCopia.current = setTimeout(() => setCopiadoBarra(null), 1600)
+  }
+
+  // JRL: barra visible para publicadas: copia el texto de la red + su enlace con seguimiento en un clic
+  async function copiarParaRed(clave: Red, campo: CampoCopy) {
+    if (!slug) return
+    const texto = textoParaCompartir(copias[campo] ?? '', enlaceSeguimiento(urlSitio, slug, clave))
+    try {
+      await navigator.clipboard.writeText(texto)
+      marcarCopiado(clave)
+    } catch {
+      // JRL: sin portapapeles, el panel «Compartir» deja el texto visible para copiar a mano
+    }
+  }
+
+  async function copiarEnlacePublicado() {
+    if (!slug) return
+    try {
+      await navigator.clipboard.writeText(`${urlSitio.replace(/\/+$/, '')}/reflexion/${slug}`)
+      marcarCopiado('enlace')
+    } catch {
+      // JRL: sin portapapeles no hay nada que hacer
+    }
+  }
+
   function alternarSidebar() {
     if (window.innerWidth < 768) setSidebarMovil((v) => !v)
     else setSidebarEscritorio((v) => !v)
@@ -632,6 +670,44 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
             Cerrar
           </button>
         </div>
+      )}
+
+      {publicada && slug && (
+        <section
+          aria-label="Compartir esta reflexión"
+          className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-borde bg-realce/40 px-2 py-1.5 sm:px-3"
+        >
+          <span className="mr-1 text-[11px] font-medium uppercase tracking-wider text-tenue">
+            Compartir
+          </span>
+          {REDES_COMPARTIR.map(({ clave, nombre, campo }) => (
+            <button
+              key={clave}
+              type="button"
+              onClick={() => void copiarParaRed(clave, campo)}
+              title={`Copiar texto + enlace con seguimiento para ${nombre}`}
+              className="boton boton-outline h-8 px-2.5 text-xs"
+            >
+              {copiadoBarra === clave && <IconoCheck width={13} height={13} />}
+              {copiadoBarra === clave ? 'Copiado' : nombre}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => void copiarEnlacePublicado()}
+            title="Copiar el enlace público del artículo"
+            className="boton boton-ghost h-8 px-2.5 text-xs"
+          >
+            {copiadoBarra === 'enlace' ? 'Enlace copiado' : 'Copiar enlace'}
+          </button>
+          <button
+            type="button"
+            onClick={abrirCompartir}
+            className="boton boton-ghost ml-auto h-8 px-2.5 text-xs"
+          >
+            Ver panel →
+          </button>
+        </section>
       )}
 
       <div className="relative flex min-h-0 flex-1">

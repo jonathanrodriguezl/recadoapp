@@ -72,6 +72,7 @@ export interface Config {
     subscribers: Subscriber;
     visits: Visit;
     eventos: Evento;
+    campaigns: Campaign;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -84,6 +85,7 @@ export interface Config {
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     visits: VisitsSelect<false> | VisitsSelect<true>;
     eventos: EventosSelect<false> | EventosSelect<true>;
+    campaigns: CampaignsSelect<false> | CampaignsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -232,6 +234,25 @@ export interface Evento {
   createdAt: string;
 }
 /**
+ * Envíos masivos a todos los suscriptores activos. Se escriben y se envían desde /campanas; los contadores los actualiza el envío.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "campaigns".
+ */
+export interface Campaign {
+  id: number;
+  asunto: string;
+  contenido: string;
+  estado: 'borrador' | 'enviando' | 'enviada' | 'error';
+  enviadaAt?: string | null;
+  totalDestinatarios?: number | null;
+  totalEnviados?: number | null;
+  totalFallidos?: number | null;
+  errorEnvio?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -274,6 +295,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'eventos';
         value: number | Evento;
+      } | null)
+    | ({
+        relationTo: 'campaigns';
+        value: number | Campaign;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -397,6 +422,22 @@ export interface EventosSelect<T extends boolean = true> {
   lugar?: T;
   enlace?: T;
   activo?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "campaigns_select".
+ */
+export interface CampaignsSelect<T extends boolean = true> {
+  asunto?: T;
+  contenido?: T;
+  estado?: T;
+  enviadaAt?: T;
+  totalDestinatarios?: T;
+  totalEnviados?: T;
+  totalFallidos?: T;
+  errorEnvio?: T;
   updatedAt?: T;
   createdAt?: T;
 }

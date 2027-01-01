@@ -176,3 +176,48 @@ export async function listarProximosEventos(
     return []
   }
 }
+
+export interface VecinasReflexion {
+  anterior: ReflexionDeLectura | null
+  siguiente: ReflexionDeLectura | null
+}
+
+/** Reflexión publicada inmediatamente anterior (más vieja) y siguiente (más nueva) por fecha de publicación. */
+export async function obtenerVecinas(
+  payload: Payload,
+  actual: ReflexionDeLectura,
+): Promise<VecinasReflexion> {
+  if (!actual.publishedAt) return { anterior: null, siguiente: null }
+
+  const base = {
+    status: { equals: 'published' },
+    _status: { equals: 'published' },
+  }
+
+  try {
+    const [anteriores, siguientes] = await Promise.all([
+      payload.find({
+        collection: 'reflections',
+        where: { ...base, publishedAt: { less_than: actual.publishedAt } },
+        sort: '-publishedAt',
+        limit: 1,
+        depth: 0,
+        overrideAccess: false,
+      }),
+      payload.find({
+        collection: 'reflections',
+        where: { ...base, publishedAt: { greater_than: actual.publishedAt } },
+        sort: 'publishedAt',
+        limit: 1,
+        depth: 0,
+        overrideAccess: false,
+      }),
+    ])
+
+    const anterior = anteriores.docs.length > 0 ? aLectura(anteriores.docs[0]) : null
+    const siguiente = siguientes.docs.length > 0 ? aLectura(siguientes.docs[0]) : null
+    return { anterior, siguiente }
+  } catch {
+    return { anterior: null, siguiente: null }
+  }
+}

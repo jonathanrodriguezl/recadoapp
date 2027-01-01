@@ -195,3 +195,67 @@
   font-size: 12px;
   line-height: 1.5;
 }
+
+/* JRL: bloque «Compartir en redes» en la vista de edición de una reflexión publicada */
+.reflex-compartir-admin {
+  margin: 12px 0 8px;
+  padding: 14px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 10px;
+  background: var(--theme-elevation-50);
+}
+
+.reflex-compartir-admin__titulo {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--theme-elevation-600);
+}
+
+.reflex-compartir-admin__ayuda {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--theme-elevation-500);
+}
+
+.reflex-compartir-admin__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.reflex-compartir-admin__boton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--theme-text);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 120ms ease,
+    color 120ms ease,
+    border-color 120ms ease;
+}
+
+.reflex-compartir-admin__boton:hover {
+  background: var(--theme-elevation-800);
+  border-color: var(--theme-elevation-800);
+  color: var(--theme-elevation-0);
+}
+
+.reflex-compartir-admin__estado {
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.8;
+  white-space: nowrap;
+}

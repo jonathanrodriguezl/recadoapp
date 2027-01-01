@@ -21,32 +21,38 @@ recadoapp/
 │   │   │   ├── Reflections.ts     campos, versiones con drafts y hook de publicación
 │   │   │   ├── Subscribers.ts     email único + active + origen (source/sourceSlug)
 │   │   │   ├── Visits.ts          clics y visitas por red (tracking propio)
-│   │   │   └── Eventos.ts         próximos eventos del panel izquierdo
+│   │   │   ├── Eventos.ts         próximos eventos del panel izquierdo
+│   │   │   └── Campaigns.ts       campañas de correo masivo (estado y contadores)
 │   │   ├── globales/Perfil.ts     foto, nombre, frase, bio y enlace del autor
 │   │   ├── globales/Sitio.ts      título del sitio y bajada configurables
 │   │   ├── origen.ts              redes, orígenes y deducción por referrer
 │   │   ├── compartir.ts           enlaces /r/{slug}/{red} y UTM
+│   │   ├── estadoCampana.ts       estados de una campaña y cuáles se pueden enviar
 │   │   ├── estadisticas.ts        agregados por red y por reflexión
 │   │   ├── ia.ts                  JSON Schema + prompt de pulido + validador
 │   │   ├── publicacion.ts         newsletter (Resend) + webhook social
-│   │   ├── correo.ts              plantilla HTML del correo
+│   │   ├── correo.ts              plantillas HTML del correo (newsletter y campaña)
 │   │   ├── markdown.ts            markdown → HTML seguro y extractos
 │   │   ├── slug.ts                slug único desde el título
 │   │   ├── consulta.ts            lecturas públicas (solo publicadas)
 │   │   └── fecha.ts
 │   ├── controladores/
 │   │   ├── pulir.ts               llamada a Gemini (Interactions API + Structured Outputs)
-│   │   └── suscribir.ts           alta idempotente de suscriptores
+│   │   ├── suscribir.ts           alta idempotente de suscriptores
+│   │   └── campanas.ts            envío de campañas por tandas (Resend batch) y sus errores
 │   ├── vistas/
 │   │   ├── escribir/              Editor.tsx, PanelIA.tsx, PanelCompartir.tsx, Iconos.tsx, tipos.ts
+│   │   ├── campanas/              PanelCampanas.tsx, tipos.ts
 │   │   ├── publico/               FormularioSuscripcion.tsx, RegistrarVisita.tsx
-│   │   └── admin/                 BotonEditor.tsx (accesos a /escribir desde el admin), FotoPerfil.tsx (subida optimizada)
+│   │   ├── navegacion/            NavegacionPrincipal.tsx (Panel · Escribir · Estadísticas · Campañas · Ver sitio), AlternarTema.tsx
+│   │   └── admin/                 BotonEditor.tsx (accesos a /escribir, /estadisticas y /campanas desde el admin), FotoPerfil.tsx (subida optimizada)
 │   └── app/
 │       ├── (frontend)/
 │       │   ├── layout.tsx         fuentes, tema claro/oscuro, globals.css
 │       │   ├── globals.css        tokens de color + estilos .markdown
 │       │   ├── escribir/page.tsx  ruta protegida (redirige a /admin/login)
 │       │   ├── estadisticas/page.tsx  visitas, clics y suscriptores por red (protegida)
+│       │   ├── campanas/page.tsx  campañas de correo masivo (protegida)
 │       │   └── (sitio)/
 │       │       ├── layout.tsx     encabezado y pie con formulario de suscripción
 │       │       ├── page.tsx       portada cronológica
@@ -55,9 +61,12 @@ recadoapp/
 │       ├── r/[slug]/[red]/route.ts  enlace de compartir: registra clic, cookie y redirige con UTM
 │       └── api/
 │           ├── ai/polish/route.ts POST /api/ai/polish (solo autenticado)
+│           ├── campaigns/send/route.ts POST /api/campaigns/send { id } (solo autenticado; maxDuration 300)
 │           ├── subscribe/route.ts POST /api/subscribe (atribuye origen por cookie)
 │           └── track/route.ts     POST /api/track (visita de página, una por sesión)
-└── tests/modelos.test.ts
+└── tests/
+    ├── modelos.test.ts
+    └── campanas.test.ts          plantilla de campaña, tandas, errores previos y reintentos de Resend (sin red)
 ```
 
 ## Puesta en marcha
@@ -111,8 +120,14 @@ recadoapp/
 - **Tracking propio** (sin cookies de terceros): `RegistrarVisita` registra una visita por sesión vía `POST /api/track`; el origen sale de `utm_source`, de la cookie de primer toque o del referrer. Al suscribirse, `/api/subscribe` guarda `source` y `sourceSlug` del suscriptor.
 - **Título y portada**: `/admin/globals/sitio` permite cambiar el título del sitio (cabecera, portada, pie y pestañas del navegador, con el artículo como «Título · Nombre») y la bajada que se usa en portada, pie y descripción para buscadores. Por defecto: «Reflexiones».
 - **Panel del autor**: el sitio público muestra a la izquierda en escritorio (y debajo del contenido en móvil) la foto, nombre, frase, perfil y próximos eventos. Se editan en `/admin/globals/perfil` y `/admin/collections/eventos`; la foto se sube desde el admin, se optimiza a 512 px en el navegador y se guarda en la base (campo con máximo de 500 000 caracteres; también acepta una URL https). Los eventos muestran solo los activos con fecha futura, ordenados por fecha.
-- **Navegación**: el editor y las estadísticas comparten pestañas superiores (Panel · Escribir · Estadísticas · Ver sitio) con la sección activa marcada; el admin de Payload suma accesos a Editor con IA, Estadísticas y Ver sitio.
+- **Compartir en la página pública**: cada artículo muestra botones para lectores (LinkedIn, X, Facebook, Threads vía `/r/{slug}/{red}`, «Copiar para Instagram» y «Copiar enlace»). En el editor, una barra fija «Compartir» aparece cuando la publicación está publicada y copia texto + enlace por red en un clic; el admin de Payload muestra el bloque «Compartir en redes» en la edición de publicadas.
+- **SEO**: `metadataBase`, canonical, Open Graph/Twitter con imagen OG propia por artículo (`opengraph-image`), `sitemap.xml`, `robots.txt`, feed RSS en `/feed.xml`, JSON-LD (WebSite, Person, Article, BreadcrumbList), navegación anterior/siguiente, 404 propio. Cabeceras de seguridad y cookie de sesión `Secure` en producción; playground GraphQL desactivado en producción.
+- **Navegación**: el editor, las estadísticas y las campañas comparten pestañas superiores (Panel · Escribir · Estadísticas · Campañas · Ver sitio) con la sección activa marcada; el admin de Payload suma accesos a Editor con IA, Estadísticas, Campañas de correo y Ver sitio.
 - **Estadísticas**: `/estadisticas` (protegida, mismo login que `/escribir`) muestra visitas, clics y suscriptores activos por red y por reflexión. En el admin de Payload hay un botón «Abrir editor con IA» y un acceso «Editor con IA» en la navegación que llevan a `/escribir`.
+- **Campañas de correo** (`/campanas`, protegida): correo masivo a todos los suscriptores con `active: true`, independiente de las publicaciones. Se escribe en Markdown con vista previa y autoguardado de 1,5 s como borrador (`POST`/`PATCH /api/campaigns`). «Enviar a N suscriptores» pide confirmación en dos clics y llama a `POST /api/campaigns/send { id }`, que corre `enviarCampana`:
+  - Antes de enviar verifica campaña, estado (`borrador` u `error`; nunca `enviando` ni `enviada`), `RESEND_API_KEY`, asunto y contenido, y que haya destinatarios. Si algo falta, responde 400/404/409 y la campaña queda como estaba.
+  - Envía con `resend.batch.send` en tandas de 100 correos (un pedido por tanda, con clave de idempotencia para no duplicar en reintentos), remitente `NEWSLETTER_FROM`, HTML de `plantillaCampana` y texto plano. Los contadores (`totalDestinatarios`, `totalEnviados`, `totalFallidos`) se guardan por tanda; al terminar queda `enviada` con `enviadaAt`, o `error` con `errorEnvio` y los contadores reales si Resend rechazó correos o se quedó sin tiempo (se detiene a los 4 minutos para guardar el estado dentro de los 300 s de la función).
+  - Reintenta solo límites de frecuencia (429) y errores 5xx, hasta 3 veces por tanda; la cuota agotada, la clave inválida o el remitente sin verificar detienen el envío con un mensaje en español.
 
 ## Comandos
 
@@ -123,5 +138,5 @@ recadoapp/
 
 ## Límites gratuitos y pendientes
 
-- Resend gratuito: 100 correos/día y 3 000/mes; Supabase gratuito: 500 MB y pausa por inactividad; Vercel Hobby: funciones con límite de tiempo (el hook de publicación espera los envíos, con tandas de 10).
-- Pendientes sugeridos: enlace de baja en la newsletter, rate limit en `/api/subscribe` y `/api/ai/polish`, y botón para reenviar una reflexión ya publicada (hoy el hook solo dispara en `draft → published`, tal como se pidió).
+- Resend gratuito: 100 correos/día y 3 000/mes; Supabase gratuito: 500 MB y pausa por inactividad; Vercel Hobby: funciones con límite de tiempo (el hook de publicación espera los envíos, con tandas de 10). Las campañas usan tandas de 100 (máximo de la API por lotes de Resend, que cuenta cada tanda como un pedido frente al límite de 10 pedidos/segundo por equipo) y `maxDuration = 300`, que en Vercel requiere un plan de pago; con la cuota gratuita se detienen al llegar a los 100 correos del día.
+- Pendientes sugeridos: enlace de baja en la newsletter, rate limit en `/api/subscribe` y `/api/ai/polish`, botón para reenviar una reflexión ya publicada (hoy el hook solo dispara en `draft → published`, tal como se pidió) y control por destinatario de las campañas (hoy un reintento de una campaña con errores vuelve a enviar a todos los activos).

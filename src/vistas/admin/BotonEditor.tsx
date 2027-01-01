@@ -1,4 +1,4 @@
-/** Accesos desde el admin de Payload al editor con IA (/escribir), a Estadísticas y al sitio público. */
+/** Accesos desde el admin de Payload al editor con IA (/escribir), a Estadísticas, a Campañas de correo y al sitio público. */
 
 export function BotonEditor() {
   return (
@@ -16,6 +16,9 @@ export function BotonEditor() {
         </a>
         <a href="/estadisticas" className="reflex-accesos__boton">
           Estadísticas
+        </a>
+        <a href="/campanas" className="reflex-accesos__boton">
+          Campañas de correo
         </a>
         <a
           href="/"
@@ -45,6 +48,13 @@ export function EnlaceEditor() {
       </a>
       <a href="/estadisticas" className="reflex-accesos-nav__enlace">
         Estadísticas
+      </a>
+      <a
+        href="/campanas"
+        title="Escribir y enviar campañas de correo a los suscriptores"
+        className="reflex-accesos-nav__enlace"
+      >
+        Campañas de correo
       </a>
       <a
         href="/"

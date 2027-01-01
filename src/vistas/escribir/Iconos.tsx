@@ -160,3 +160,32 @@ export function IconoVolver(props: SVGProps<SVGSVGElement>) {
     </Base>
   )
 }
+
+// JRL: iconos del panel de campañas de correo
+
+export function IconoCorreo(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Base {...props}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3 7 9 6 9-6" />
+    </Base>
+  )
+}
+
+export function IconoEnviar(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Base {...props}>
+      <path d="M21 3 10 14" />
+      <path d="M21 3 14 21l-4-7-7-4Z" />
+    </Base>
+  )
+}
+
+export function IconoVista(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Base {...props}>
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+      <circle cx="12" cy="12" r="3" />
+    </Base>
+  )
+}

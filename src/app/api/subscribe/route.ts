@@ -44,7 +44,8 @@ export async function POST(req: Request) {
     // JRL: siempre respondemos igual, exista o no el correo, para no filtrar la lista de suscriptores
     return Response.json({ ok: true })
   } catch (error) {
-    console.error('[suscripción]', error)
+    // JRL: no volcamos el error completo (puede traer SQL con el correo); solo el mensaje
+    console.error('[suscripción]', error instanceof Error ? error.message : 'error desconocido')
     return Response.json(
       { error: 'No pudimos guardar tu correo. Intenta de nuevo.' },
       { status: 500 },

@@ -1,12 +1,13 @@
 import type { ComponentType, SVGProps } from 'react'
 import {
+  IconoCorreo,
   IconoEscribir,
   IconoEstadisticas,
   IconoExterno,
   IconoPanelAdmin,
 } from '@/vistas/escribir/Iconos'
 
-export type SeccionNavegacion = 'panel' | 'escribir' | 'estadisticas'
+export type SeccionNavegacion = 'panel' | 'escribir' | 'estadisticas' | 'campanas'
 
 interface Enlace {
   clave: SeccionNavegacion
@@ -39,6 +40,13 @@ const ENLACES: Enlace[] = [
     titulo: 'Ver estadísticas',
     Icono: IconoEstadisticas,
   },
+  {
+    clave: 'campanas',
+    texto: 'Campañas',
+    href: '/campanas',
+    titulo: 'Escribir y enviar campañas de correo',
+    Icono: IconoCorreo,
+  },
 ]
 
 // JRL: pestañas de 36 px de alto para que el área táctil sea cómoda en móvil
@@ -52,15 +60,16 @@ interface Props {
   className?: string
 }
 
-/** Navegación superior compartida por el editor y las estadísticas; marca la sección activa con aria-current. */
+/** Navegación superior compartida por el editor, las estadísticas y las campañas; marca la sección activa con aria-current. */
 export function NavegacionPrincipal({ activa, className = '' }: Props) {
   return (
     <nav aria-label="Navegación principal" className={className}>
-      <ul className="flex w-full items-center justify-between gap-0.5 md:w-auto md:justify-start">
+      {/* JRL: en pantallas muy angostas las pestañas se desplazan de lado en vez de desbordar; la barra se oculta */}
+      <ul className="flex w-full items-center justify-between gap-0.5 overflow-x-auto [scrollbar-width:none] md:w-auto md:justify-start">
         {ENLACES.map(({ clave, texto, href, titulo, Icono }) => {
           const activaAqui = clave === activa
           return (
-            <li key={clave}>
+            <li key={clave} className="shrink-0">
               <a
                 href={href}
                 title={titulo}
@@ -73,7 +82,7 @@ export function NavegacionPrincipal({ activa, className = '' }: Props) {
             </li>
           )
         })}
-        <li>
+        <li className="shrink-0">
           <a
             href="/"
             target="_blank"
