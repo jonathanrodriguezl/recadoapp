@@ -129,6 +129,17 @@ export const Reflections: CollectionConfig = {
       },
     },
     {
+      name: 'editorIA',
+      type: 'ui',
+      label: 'Editor con IA',
+      admin: {
+        components: {
+          // JRL: botón «Pulir con IA» integrado justo debajo de donde se escribe la reflexión
+          Field: '/vistas/admin/EditorIAEnAdmin#EditorIAEnAdmin',
+        },
+      },
+    },
+    {
       name: 'socialCopies',
       type: 'group',
       label: 'Copys para redes',
