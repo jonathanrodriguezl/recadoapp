@@ -159,13 +159,12 @@ export const Reflections: CollectionConfig = {
       ],
     },
     {
-      name: 'compartirRedes',
+      name: 'compartirEnlaces',
       type: 'ui',
-      label: 'Compartir en redes',
+      label: 'Enlaces para compartir',
       admin: {
-        position: 'sidebar',
         components: {
-          // JRL: bloque con los enlaces por red para copiar cuando la reflexión ya está publicada
+          // JRL: enlaces medidos por red y botones de copiar, justo debajo de «Copys para redes»
           Field: '/vistas/admin/CompartirEnAdmin#CompartirEnAdmin',
         },
       },
