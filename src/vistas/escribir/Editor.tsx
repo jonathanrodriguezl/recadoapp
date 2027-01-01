@@ -107,6 +107,16 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
     [],
   )
 
+  // JRL: si la reflexión que se abre al entrar ya está publicada, mostramos sus enlaces en escritorio
+  useEffect(() => {
+    if (!primera?.publicada) return
+    const momento = window.setTimeout(() => {
+      if (window.innerWidth >= 1024) setPanelCompartir(true)
+    }, 0)
+    return () => window.clearTimeout(momento)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- JRL: solo al montar, con la reflexión inicial
+  }, [])
+
   const guardarBorrador = useCallback(
     async function guardar(extra?: { socialCopies?: CopiasRedes }): Promise<Reflexion | null> {
       if (guardandoRef.current) {
@@ -155,7 +165,12 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
           },
         )
 
-        if (!respuesta.ok) throw new Error(`No se pudo guardar (${respuesta.status})`)
+        if (!respuesta.ok) {
+          if (respuesta.status === 401 || respuesta.status === 403) {
+            setAviso('Tu sesión venció o entraste desde otra dirección. Iniciá sesión de nuevo para guardar.')
+          }
+          throw new Error(`No se pudo guardar (${respuesta.status})`)
+        }
 
         const guardada = aReflexion(extraerDoc(await respuesta.json()))
 
@@ -238,8 +253,12 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
     void guardarBorrador()
   }
 
-  async function abrir(r: Reflexion) {
-    if (cambiandoRef.current || r.id === idRef.current) return
+  async function abrir(r: Reflexion, opciones?: { compartir?: boolean }) {
+    if (cambiandoRef.current) return
+    if (r.id === idRef.current) {
+      if (opciones?.compartir) abrirCompartir()
+      return
+    }
     cambiandoRef.current = true
     try {
       await volcar()
@@ -254,7 +273,10 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
       setSlug(r.slug)
       setPropuesta(null)
       setPanelAbierto(false)
-      setPanelCompartir(false)
+      // JRL: al abrir una publicada mostramos sus enlaces para compartir; en móvil solo si lo pidieron (el panel tapa el editor)
+      setPanelCompartir(
+        Boolean(opciones?.compartir) || (r.publicada && window.innerWidth >= 1024),
+      )
       setErrorIA(null)
       setAviso(null)
       setGuardado('limpio')
@@ -262,6 +284,10 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
     } finally {
       cambiandoRef.current = false
     }
+  }
+
+  async function abrirParaCompartir(r: Reflexion) {
+    await abrir(r, { compartir: true })
   }
 
   async function nueva() {
@@ -406,11 +432,16 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
           socialCopies: copias,
         }),
       )
-      setAviso('Publicada. Se disparó la newsletter y el webhook de redes.')
+      setAviso('Publicada. Ya podés copiar los textos y enlaces para cada red.')
       setPanelAbierto(false)
       setPanelCompartir(true)
     } catch (error) {
-      setAviso(error instanceof Error ? error.message : 'No se pudo publicar.')
+      const mensaje = error instanceof Error ? error.message : 'No se pudo publicar.'
+      setAviso(
+        mensaje.includes('not allowed')
+          ? 'No se pudo publicar: tu sesión venció o entraste desde otra dirección. Recargá e iniciá sesión de nuevo.'
+          : mensaje,
+      )
     } finally {
       setPublicando(false)
     }
@@ -566,7 +597,7 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
           <button
             type="button"
             onClick={abrirCompartir}
-            className={`${CLASE_ACCION} boton-ghost`}
+            className={`${CLASE_ACCION} ${publicada ? 'boton-outline' : 'boton-ghost'}`}
           >
             <IconoCompartir width={15} height={15} />
             Compartir
@@ -647,13 +678,16 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
                 {filtradas.map((r) => {
                   const activa = r.id === id
                   return (
-                    <li key={String(r.id)}>
+                    <li
+                      key={String(r.id)}
+                      className={`flex items-start gap-0.5 rounded-lg transition-colors ${
+                        activa ? 'bg-realce' : 'hover:bg-realce/60'
+                      }`}
+                    >
                       <button
                         type="button"
                         onClick={() => void abrir(r)}
-                        className={`w-full rounded-lg px-3 py-2.5 text-left transition-colors ${
-                          activa ? 'bg-realce' : 'hover:bg-realce/60'
-                        }`}
+                        className="min-w-0 flex-1 rounded-lg px-3 py-2.5 text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto"
                       >
                         <span className="flex items-baseline justify-between gap-2">
                           <span className="truncate text-sm font-medium">
@@ -672,10 +706,22 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
                           />
                           <span className="truncate text-xs text-tenue">
                             {r.publicada ? 'Publicada' : 'Borrador'}
-                            {r.content.trim() ? ` · ${r.content.trim().slice(0, 48)}` : ''}
+                            {r.content.trim() ? ` · ${r.content.trim().slice(0, 40)}` : ''}
                           </span>
                         </span>
                       </button>
+
+                      {r.publicada && (
+                        <button
+                          type="button"
+                          onClick={() => void abrirParaCompartir(r)}
+                          title="Copiar enlaces para redes"
+                          aria-label={`Compartir «${r.title.trim() || 'Sin título'}» en redes`}
+                          className="boton boton-ghost boton-tenue mt-1.5 mr-1.5 h-8 w-8 shrink-0 p-0"
+                        >
+                          <IconoCompartir width={15} height={15} />
+                        </button>
+                      )}
                     </li>
                   )
                 })}
@@ -722,6 +768,10 @@ export function Editor({ iniciales, urlSitio }: { iniciales: Reflexion[]; urlSit
             copias={copias}
             urlSitio={urlSitio}
             onCerrar={() => setPanelCompartir(false)}
+            onGenerarCopys={() => {
+              setPanelCompartir(false)
+              void pulirConIA()
+            }}
           />
         ) : null}
       </div>

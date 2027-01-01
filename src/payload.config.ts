@@ -16,11 +16,30 @@ const dirname = path.dirname(filename)
 
 const urlSitio = (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000').replace(/\/+$/, '')
 
-// JRL: además del dominio público, aceptamos la URL de cada deploy de Vercel (previews y ramas) para el admin y sus POST
+// JRL: aceptamos el dominio público (con y sin www), el alias de producción de Vercel y cada deploy (previews y ramas)
+// para que el admin y sus POST no fallen con «You are not allowed to perform this action» al entrar por otra URL.
+const urlSitioObj = (() => {
+  try {
+    return new URL(urlSitio)
+  } catch {
+    return null
+  }
+})()
+const urlSitioWww =
+  urlSitioObj && !urlSitioObj.hostname.startsWith('www.')
+    ? `${urlSitioObj.protocol}//www.${urlSitioObj.hostname}`
+    : ''
 const origenesPermitidos = [
   urlSitio,
+  urlSitioWww,
   process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '',
   process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : '',
+  process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : '',
+  // JRL: alias estables del proyecto en Vercel; VERCEL_PROJECT_PRODUCTION_URL solo trae el dominio propio
+  'https://recadoapp.vercel.app',
+  'https://recadoapp-jona-rodriguezs-projects.vercel.app',
 ]
   .map((url) => url.replace(/\/+$/, ''))
   .filter((url, i, lista) => url.length > 0 && lista.indexOf(url) === i)

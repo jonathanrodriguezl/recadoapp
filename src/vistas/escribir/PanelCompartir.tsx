@@ -16,10 +16,12 @@ interface Props {
   copias: CopiasRedes
   urlSitio: string
   onCerrar: () => void
+  /** Genera los copys con IA cuando la reflexión publicada todavía no tiene texto para esta red. */
+  onGenerarCopys?: () => void
 }
 
 /** Panel para elegir red, copiar el texto con el enlace medido y ver a dónde redirige. */
-export function PanelCompartir({ slug, publicada, copias, urlSitio, onCerrar }: Props) {
+export function PanelCompartir({ slug, publicada, copias, urlSitio, onCerrar, onGenerarCopys }: Props) {
   const [redActiva, setRedActiva] = useState(REDES_COMPARTIR[0].clave)
   const [copiado, setCopiado] = useState<'todo' | 'enlace' | null>(null)
   const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -56,7 +58,22 @@ export function PanelCompartir({ slug, publicada, copias, urlSitio, onCerrar }: 
       className="absolute inset-0 z-30 flex w-full flex-col border-l border-borde bg-superficie lg:static lg:z-auto lg:w-[440px] lg:shrink-0"
     >
       <div className="flex h-12 shrink-0 items-center justify-between border-b border-borde px-4">
-        <p className="text-sm font-medium">Compartir con seguimiento</p>
+        <div className="flex min-w-0 items-center gap-2">
+          <p className="text-sm font-medium">Compartir</p>
+          <span
+            className={`inline-flex items-center gap-1 text-[11px] ${
+              publicada ? 'text-emerald-600 dark:text-emerald-400' : 'text-tenue'
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className={`h-1.5 w-1.5 rounded-full ${
+                publicada ? 'bg-emerald-500' : 'bg-tenue/40'
+              }`}
+            />
+            {publicada ? 'Publicada' : 'Borrador'}
+          </span>
+        </div>
         <button
           type="button"
           onClick={onCerrar}
@@ -108,9 +125,23 @@ export function PanelCompartir({ slug, publicada, copias, urlSitio, onCerrar }: 
               {copy}
             </p>
           ) : (
-            <p className="rounded-xl border border-dashed border-borde p-3 text-xs text-tenue">
-              Sin copy para esta red. Usa «Pulir con IA» y luego «Aprobar cambios».
-            </p>
+            <div className="rounded-xl border border-dashed border-borde p-3">
+              <p className="text-xs leading-5 text-tenue">
+                Esta reflexión todavía no tiene texto para {red.nombre}.
+                {listo
+                  ? ' Generá los copys con IA y aprobalos para tenerlos listos.'
+                  : ' Usa «Pulir con IA», aproba los cambios y publica.'}
+              </p>
+              {listo && onGenerarCopys && (
+                <button
+                  type="button"
+                  onClick={onGenerarCopys}
+                  className="boton boton-outline mt-3 h-9 px-3 text-xs"
+                >
+                  Generar copys con IA
+                </button>
+              )}
+            </div>
           )}
         </section>
 
