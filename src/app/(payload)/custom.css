@@ -1,3 +1,8 @@
+:root {
+  --reflex-acento: #facc15;
+  --reflex-sobre-acento: #171717;
+}
+
 /* JRL: estilos propios del admin de Payload (vacío por ahora) */
 
 /* JRL: accesos al editor con IA, Estadísticas y al sitio público; usan las variables del tema de Payload */
@@ -55,21 +60,21 @@
 }
 
 .reflex-accesos__boton:hover {
-  background: #facc15;
-  border-color: #facc15;
-  color: #171717;
+  background: var(--reflex-acento);
+  border-color: var(--reflex-acento);
+  color: var(--reflex-sobre-acento);
 }
 
 .reflex-accesos__boton--primario {
   padding: 10px 18px;
-  border-color: #facc15;
-  background: #facc15;
-  color: #171717;
+  border-color: var(--reflex-acento);
+  background: var(--reflex-acento);
+  color: var(--reflex-sobre-acento);
 }
 
 .reflex-accesos__boton--primario:hover {
   background: transparent;
-  border-color: #facc15;
+  border-color: var(--reflex-acento);
   color: var(--theme-text);
 }
 
@@ -248,9 +253,9 @@
 }
 
 .reflex-compartir-admin__boton:hover {
-  background: #facc15;
-  border-color: #facc15;
-  color: #171717;
+  background: var(--reflex-acento);
+  border-color: var(--reflex-acento);
+  color: var(--reflex-sobre-acento);
 }
 
 .reflex-compartir-admin__estado {
@@ -319,9 +324,9 @@
 }
 
 .reflex-ia-admin__boton:hover {
-  background: #facc15;
-  border-color: #facc15;
-  color: #171717;
+  background: var(--reflex-acento);
+  border-color: var(--reflex-acento);
+  color: var(--reflex-sobre-acento);
 }
 
 .reflex-ia-admin__boton:disabled {
@@ -331,15 +336,15 @@
 }
 
 .reflex-ia-admin__boton--primario {
-  background: #facc15;
-  border-color: #facc15;
-  color: #171717;
+  background: var(--reflex-acento);
+  border-color: var(--reflex-acento);
+  color: var(--reflex-sobre-acento);
 }
 
 .reflex-ia-admin__boton--primario:hover {
   background: transparent;
   color: var(--theme-text);
-  border-color: #facc15;
+  border-color: var(--reflex-acento);
 }
 
 .reflex-ia-admin__error,
@@ -692,4 +697,104 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--theme-elevation-600);
+}
+
+/* JRL: selector de color de acento en el global «Título y portada» */
+.reflex-color-admin {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 10px;
+  background: var(--theme-elevation-50);
+}
+
+.reflex-color-admin__muestra {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.reflex-color-admin__marca {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  border-radius: 10px;
+  border: 1px solid var(--theme-elevation-200);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.reflex-color-admin__paleta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.reflex-color-admin__chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--theme-elevation-200);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+.reflex-color-admin__chip:hover {
+  transform: translateY(-1px);
+}
+
+.reflex-color-admin__chip--activo {
+  border-color: var(--theme-text);
+}
+
+.reflex-color-admin__controles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.reflex-color-admin__campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--theme-elevation-600);
+}
+
+.reflex-color-admin__picker {
+  width: 64px;
+  height: 36px;
+  padding: 2px;
+  border: 1px solid var(--theme-elevation-250);
+  border-radius: 8px;
+  background: var(--theme-elevation-0);
+  cursor: pointer;
+}
+
+.reflex-color-admin__hex {
+  width: 110px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--theme-elevation-250);
+  border-radius: 8px;
+  background: var(--theme-elevation-0);
+  color: var(--theme-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  text-transform: lowercase;
 }

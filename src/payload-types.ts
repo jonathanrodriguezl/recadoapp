@@ -527,6 +527,10 @@ export interface Sitio {
    * Frase que acompaña el título en la portada, el pie y la descripción para buscadores.
    */
   bajada?: string | null;
+  /**
+   * Color de botones, enlaces, pestaña activa y detalles en toda la página (y en el admin). Por defecto amarillo #facc15.
+   */
+  acento?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -551,6 +555,7 @@ export interface PerfilSelect<T extends boolean = true> {
 export interface SitioSelect<T extends boolean = true> {
   titulo?: T;
   bajada?: T;
+  acento?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

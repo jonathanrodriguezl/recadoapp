@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload'
+import { ACENTO_POR_DEFECTO } from '../color'
 
 export const TITULO_POR_DEFECTO = 'Reflexiones'
 export const BAJADA_POR_DEFECTO =
@@ -38,6 +39,19 @@ export const Sitio: GlobalConfig = {
         rows: 2,
         description:
           'Frase que acompaña el título en la portada, el pie y la descripción para buscadores.',
+      },
+    },
+    {
+      name: 'acento',
+      type: 'text',
+      label: 'Color de acento',
+      defaultValue: ACENTO_POR_DEFECTO,
+      admin: {
+        description:
+          'Color de botones, enlaces, pestaña activa y detalles en toda la página (y en el admin). Por defecto amarillo #facc15.',
+        components: {
+          Field: '/vistas/admin/ColorAcento#ColorAcento',
+        },
       },
     },
   ],

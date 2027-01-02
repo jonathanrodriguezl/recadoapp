@@ -58,8 +58,8 @@ export default async function LayoutSitio({ children }: { children: ReactNode })
 
       {/* JRL: en escritorio el panel del autor va a la izquierda, fijo al hacer scroll; en móvil baja después del contenido */}
       <div className="mx-auto flex w-full max-w-6xl flex-1 items-start gap-10 px-5 py-10 md:py-14">
-        <aside className="hidden w-64 shrink-0 lg:block">
-          <div className="sticky top-10">
+        <aside className="hidden w-72 shrink-0 lg:block xl:w-80">
+          <div className="sticky top-8">
             <PanelAutor perfil={perfil} eventos={eventos} />
           </div>
         </aside>
