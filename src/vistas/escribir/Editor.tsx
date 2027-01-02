@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { PropuestaPulido } from '@/modelos/ia'
+import type { KitRedes } from '@/modelos/kit'
 import {
   COPIAS_VACIAS,
   aReflexion,
@@ -16,17 +17,21 @@ import {
   type CampoCopy,
 } from '@/modelos/compartir'
 import type { Red } from '@/modelos/origen'
+import { BarraMarkdown } from './BarraMarkdown'
 import { PanelCompartir } from './PanelCompartir'
 import { PanelIA } from './PanelIA'
+import { PanelMultiplicar } from './PanelMultiplicar'
 import { NavegacionPrincipal } from '@/vistas/navegacion/NavegacionPrincipal'
 import {
   IconoBuscar,
   IconoChispa,
   IconoCheck,
   IconoCompartir,
+  IconoEnfoque,
   IconoExterno,
   IconoLuna,
   IconoMas,
+  IconoMultiplicar,
   IconoPanel,
   IconoPublicar,
   IconoSol,
@@ -86,6 +91,7 @@ export function Editor({ iniciales, urlSitio, autorNombre, autorFoto, sitioTitul
   const [titulo, setTitulo] = useState(primera?.title ?? '')
   const [contenido, setContenido] = useState(primera?.content ?? '')
   const [resumen, setResumen] = useState(primera?.resumen ?? '')
+  const [kit, setKit] = useState<KitRedes | null>(primera?.kit ?? null)
   const [copias, setCopias] = useState<CopiasRedes>(primera?.socialCopies ?? COPIAS_VACIAS)
   const [publicada, setPublicada] = useState(primera?.publicada ?? false)
   const [slug, setSlug] = useState(primera?.slug ?? '')
@@ -100,6 +106,8 @@ export function Editor({ iniciales, urlSitio, autorNombre, autorFoto, sitioTitul
   const [propuesta, setPropuesta] = useState<PropuestaPulido | null>(null)
   const [panelAbierto, setPanelAbierto] = useState(false)
   const [panelCompartir, setPanelCompartir] = useState(false)
+  const [panelKit, setPanelKit] = useState(false)
+  const [modoEnfoque, setModoEnfoque] = useState(false)
   const [copiadoBarra, setCopiadoBarra] = useState<string | null>(null)
   const temporizadorCopia = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [cargandoIA, setCargandoIA] = useState(false)
@@ -111,13 +119,17 @@ export function Editor({ iniciales, urlSitio, autorNombre, autorFoto, sitioTitul
   const idRef = useRef<string | number | null>(id)
   const datosRef = useRef({ titulo, contenido })
   const resumenRef = useRef(primera?.resumen ?? '')
+  const kitRef = useRef<KitRedes | null>(primera?.kit ?? null)
   const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null)
   const guardandoRef = useRef(false)
   const pendienteRef = useRef(false)
-  const extraPendienteRef = useRef<{ socialCopies?: CopiasRedes; resumen?: string } | undefined>(undefined)
+  const extraPendienteRef = useRef<
+    { socialCopies?: CopiasRedes; resumen?: string; kit?: KitRedes | null } | undefined
+  >(undefined)
   const cambioPendienteRef = useRef(false)
   const cambiandoRef = useRef(false)
   const tituloRef = useRef<HTMLInputElement>(null)
+  const contenidoRef = useRef<HTMLTextAreaElement | null>(null)
 
   useEffect(
     () => () => {
@@ -137,12 +149,39 @@ export function Editor({ iniciales, urlSitio, autorNombre, autorFoto, sitioTitul
     // eslint-disable-next-line react-hooks/exhaustive-deps -- JRL: solo al montar, con la reflexión inicial
   }, [])
 
+  // JRL: en modo enfoque se sale con Escape
+  useEffect(() => {
+    if (!modoEnfoque) return
+    function alTeclear(evento: KeyboardEvent) {
+      if (evento.key === 'Escape') setModoEnfoque(false)
+    }
+    window.addEventListener('keydown', alTeclear)
+    return () => window.removeEventListener('keydown', alTeclear)
+  }, [modoEnfoque])
+
+  function cambiarContenidoConSeleccion(nuevo: string, seleccion: { inicio: number; fin: number }) {
+    datosRef.current = { ...datosRef.current, contenido: nuevo }
+    cambioPendienteRef.current = true
+    setContenido(nuevo)
+    setVersion((v) => v + 1)
+    requestAnimationFrame(() => {
+      const area = contenidoRef.current
+      if (!area) return
+      area.focus()
+      area.setSelectionRange(seleccion.inicio, seleccion.fin)
+    })
+  }
+
   const guardarBorrador = useCallback(
-    async function guardar(extra?: { socialCopies?: CopiasRedes; resumen?: string }): Promise<Reflexion | null> {
+    async function guardar(extra?: {
+      socialCopies?: CopiasRedes
+      resumen?: string
+      kit?: KitRedes | null
+    }): Promise<Reflexion | null> {
       if (guardandoRef.current) {
         pendienteRef.current = true
         // JRL: si el guardado en curso termina antes de que salga este, no se pierden los copys aprobados
-        if (extra?.socialCopies || extra?.resumen) {
+        if (extra?.socialCopies || extra?.resumen || extra?.kit !== undefined) {
           extraPendienteRef.current = { ...(extraPendienteRef.current ?? {}), ...extra }
         }
         return null
@@ -165,6 +204,7 @@ export function Editor({ iniciales, urlSitio, autorNombre, autorFoto, sitioTitul
         title: snapshot.titulo,
         content: snapshot.contenido,
         resumen: extras?.resumen ?? resumenRef.current,
+        kit: extras?.kit !== undefined ? extras.kit : kitRef.current,
         ...(extras?.socialCopies ? { socialCopies: extras.socialCopies } : {}),
       }
 
@@ -210,6 +250,7 @@ export function Editor({ iniciales, urlSitio, autorNombre, autorFoto, sitioTitul
             title: snapshot.titulo,
             content: snapshot.contenido,
             resumen: extras?.resumen ?? guardada.resumen,
+            kit: extras?.kit !== undefined ? extras.kit : guardada.kit,
             socialCopies: extras?.socialCopies ?? guardada.socialCopies,
             updatedAt: guardada.updatedAt || new Date().toISOString(),
           }),
@@ -294,11 +335,14 @@ export function Editor({ iniciales, urlSitio, autorNombre, autorFoto, sitioTitul
       setContenido(r.content)
       setResumen(r.resumen)
       resumenRef.current = r.resumen
+      setKit(r.kit)
+      kitRef.current = r.kit
       setCopias(r.socialCopies)
       setPublicada(r.publicada)
       setSlug(r.slug)
       setPropuesta(null)
       setPanelAbierto(false)
+      setPanelKit(false)
       // JRL: al abrir una publicada mostramos sus enlaces para compartir; en móvil solo si lo pidieron (el panel tapa el editor)
       setPanelCompartir(
         Boolean(opciones?.compartir) || (r.publicada && window.innerWidth >= 1024),
@@ -329,12 +373,15 @@ export function Editor({ iniciales, urlSitio, autorNombre, autorFoto, sitioTitul
       setContenido('')
       setResumen('')
       resumenRef.current = ''
+      setKit(null)
+      kitRef.current = null
       setCopias(COPIAS_VACIAS)
       setPublicada(false)
       setSlug('')
       setPropuesta(null)
       setPanelAbierto(false)
       setPanelCompartir(false)
+      setPanelKit(false)
       setErrorIA(null)
       setAviso(null)
       setGuardado('limpio')
@@ -376,6 +423,7 @@ export function Editor({ iniciales, urlSitio, autorNombre, autorFoto, sitioTitul
         socialCopies: datos.socialCopies,
       })
       setPanelCompartir(false)
+      setPanelKit(false)
       setPanelAbierto(true)
     } catch (error) {
       setErrorIA(error instanceof Error ? error.message : 'No se pudo pulir el texto.')
@@ -427,6 +475,7 @@ export function Editor({ iniciales, urlSitio, autorNombre, autorFoto, sitioTitul
         title: titulo,
         content: contenido,
         resumen: resumenRef.current,
+        kit: kitRef.current,
         socialCopies: copias,
         status: 'published',
         _status: 'published',
@@ -465,11 +514,13 @@ export function Editor({ iniciales, urlSitio, autorNombre, autorFoto, sitioTitul
           title: titulo,
           content: contenido,
           resumen: resumenRef.current,
+          kit: kitRef.current,
           socialCopies: copias,
         }),
       )
       setAviso('Publicada. Ya podés copiar los textos y enlaces para cada red.')
       setPanelAbierto(false)
+      setPanelKit(false)
       setPanelCompartir(true)
     } catch (error) {
       const mensaje = error instanceof Error ? error.message : 'No se pudo publicar.'
@@ -485,7 +536,21 @@ export function Editor({ iniciales, urlSitio, autorNombre, autorFoto, sitioTitul
 
   function abrirCompartir() {
     setPanelAbierto(false)
+    setPanelKit(false)
     setPanelCompartir(true)
+  }
+
+  function abrirMultiplicar() {
+    setPanelAbierto(false)
+    setPanelCompartir(false)
+    setPanelKit(true)
+  }
+
+  // JRL: los cambios del kit se autoguardan como borrador (setVersion dispara el debounce de 2 s)
+  function actualizarKit(nuevo: KitRedes | null) {
+    kitRef.current = nuevo
+    setKit(nuevo)
+    setVersion((v) => v + 1)
   }
 
   function marcarCopiado(clave: string) {
@@ -550,6 +615,18 @@ export function Editor({ iniciales, urlSitio, autorNombre, autorFoto, sitioTitul
         Saltar al editor
       </a>
 
+      {modoEnfoque && (
+        <button
+          type="button"
+          onClick={() => setModoEnfoque(false)}
+          className="boton boton-ghost boton-tenue fixed right-4 top-4 z-40 h-8 px-3 text-xs"
+          title="Salir del modo enfoque (Esc)"
+        >
+          Salir de enfoque · Esc
+        </button>
+      )}
+
+      {!modoEnfoque && (
       <header className="shrink-0 border-b border-borde">
         {/* JRL: fila de navegación persistente; en móvil las pestañas pasan a una segunda fila para no desbordar */}
         <div className="flex min-h-12 flex-wrap items-center gap-x-1 gap-y-1 px-2 py-1.5 sm:px-3">
@@ -626,6 +703,16 @@ export function Editor({ iniciales, urlSitio, autorNombre, autorFoto, sitioTitul
 
           <button
             type="button"
+            onClick={() => setModoEnfoque(true)}
+            aria-label="Modo enfoque: solo el lienzo de escritura"
+            title="Modo enfoque (solo el lienzo)"
+            className="boton boton-ghost boton-tenue h-9 w-9 shrink-0 p-0"
+          >
+            <IconoEnfoque />
+          </button>
+
+          <button
+            type="button"
             onClick={alternarTema}
             aria-label="Cambiar entre modo claro y oscuro"
             className="boton boton-ghost boton-tenue h-9 w-9 shrink-0 p-0"
@@ -645,6 +732,17 @@ export function Editor({ iniciales, urlSitio, autorNombre, autorFoto, sitioTitul
           >
             <IconoChispa width={15} height={15} />
             {cargandoIA ? 'Puliendo…' : 'Pulir con IA'}
+          </button>
+
+          <button
+            type="button"
+            onClick={abrirMultiplicar}
+            disabled={publicando}
+            title="Una idea → todo: reel, carrusel, hilo de X, WhatsApp, audio y clip"
+            className={`${CLASE_ACCION} boton-outline`}
+          >
+            <IconoMultiplicar width={15} height={15} />
+            Multiplicar
           </button>
 
           <button
@@ -678,8 +776,9 @@ export function Editor({ iniciales, urlSitio, autorNombre, autorFoto, sitioTitul
           </button>
         </div>
       </header>
+      )}
 
-      {(aviso || errorIA) && (
+      {!modoEnfoque && (aviso || errorIA) && (
         <div
           role="status"
           className="flex shrink-0 items-center justify-between gap-3 border-b border-borde bg-realce px-4 py-2 text-xs"
@@ -698,7 +797,7 @@ export function Editor({ iniciales, urlSitio, autorNombre, autorFoto, sitioTitul
         </div>
       )}
 
-      {publicada && slug && (
+      {!modoEnfoque && publicada && slug && (
         <section
           aria-label="Compartir esta reflexión"
           className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-borde bg-realce/40 px-2 py-1.5 sm:px-3"
@@ -737,6 +836,7 @@ export function Editor({ iniciales, urlSitio, autorNombre, autorFoto, sitioTitul
       )}
 
       <div className="relative flex min-h-0 flex-1">
+        {!modoEnfoque && (
         <aside
           aria-label="Lista de reflexiones"
           className={`absolute inset-y-0 left-0 z-20 w-72 shrink-0 flex-col border-r border-borde bg-fondo shadow-xl md:static md:z-auto md:shadow-none ${
@@ -833,9 +933,14 @@ export function Editor({ iniciales, urlSitio, autorNombre, autorFoto, sitioTitul
             )}
           </div>
         </aside>
+        )}
 
         <main id="editor-principal" tabIndex={-1} className="flex min-w-0 flex-1 flex-col overflow-hidden">
-          <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col overflow-hidden px-5 md:px-10">
+          <div
+            className={`mx-auto flex w-full flex-1 flex-col overflow-hidden ${
+              modoEnfoque ? 'max-w-4xl px-6 pt-6 md:px-12' : 'max-w-3xl px-5 md:px-10'
+            }`}
+          >
             <input
               ref={tituloRef}
               value={titulo}
@@ -845,19 +950,33 @@ export function Editor({ iniciales, urlSitio, autorNombre, autorFoto, sitioTitul
               aria-label="Título de la reflexión"
               className="w-full shrink-0 bg-transparent pb-3 pt-8 text-2xl font-semibold tracking-tight outline-none placeholder:text-tenue/40 md:text-3xl"
             />
+
+            {!modoEnfoque && (
+              <div className="mb-3">
+                <BarraMarkdown
+                  textareaRef={contenidoRef}
+                  valor={contenido}
+                  onCambiar={cambiarContenidoConSeleccion}
+                />
+              </div>
+            )}
+
             <textarea
+              ref={contenidoRef}
               value={contenido}
               onChange={(e) => cambiarContenido(e.target.value)}
               onBlur={alSalir}
               placeholder="Escribe tu reflexión…"
               aria-label="Contenido de la reflexión"
               spellCheck
-              className="min-h-0 w-full flex-1 resize-none bg-transparent pb-16 font-mono text-[15px] leading-7 outline-none placeholder:text-tenue/40"
+              className={`min-h-0 w-full flex-1 resize-none bg-transparent font-mono leading-7 outline-none placeholder:text-tenue/40 ${
+                modoEnfoque ? 'pb-16 text-base md:text-[17px] md:leading-8' : 'pb-16 text-[15px]'
+              }`}
             />
           </div>
         </main>
 
-        {panelAbierto && propuesta ? (
+        {!modoEnfoque && (panelAbierto && propuesta ? (
           <PanelIA
             antes={{ titulo, contenido }}
             propuesta={propuesta}
@@ -883,7 +1002,22 @@ export function Editor({ iniciales, urlSitio, autorNombre, autorFoto, sitioTitul
               void pulirConIA()
             }}
           />
-        ) : null}
+        ) : panelKit ? (
+          <PanelMultiplicar
+            slug={slug}
+            titulo={titulo}
+            contenido={contenido}
+            resumen={resumen}
+            autor={autorNombre}
+            autorFoto={autorFoto}
+            sitioTitulo={sitioTitulo}
+            urlSitio={urlSitio}
+            publicada={publicada}
+            kit={kit}
+            onCambiarKit={actualizarKit}
+            onCerrar={() => setPanelKit(false)}
+          />
+        ) : null)}
       </div>
     </div>
   )

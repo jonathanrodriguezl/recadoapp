@@ -1,5 +1,6 @@
 import type { EventoProximo, PerfilPublico } from '@/modelos/consulta'
 import { formatearFechaEvento } from '@/modelos/fecha'
+import { TextoConEnlaces } from './TextoConEnlaces'
 
 function urlExterna(valor: string): string {
   return /^https?:\/\//i.test(valor) ? valor : ''
@@ -47,13 +48,17 @@ export function PanelAutor({ perfil, eventos }: Props) {
           <div className="min-w-0">
             <p className="truncate text-base font-semibold tracking-tight">{perfil.nombre}</p>
             {perfil.frase && (
-              <p className="mt-1 text-xs leading-5 text-tenue">{perfil.frase}</p>
+              <p className="mt-1 whitespace-pre-line text-xs leading-5 text-tenue">
+                <TextoConEnlaces texto={perfil.frase} />
+              </p>
             )}
           </div>
         </div>
 
         {perfil.bio && (
-          <p className="mt-4 whitespace-pre-line text-sm leading-6 text-tenue">{perfil.bio}</p>
+          <p className="mt-4 whitespace-pre-line text-sm leading-6 text-tenue">
+            <TextoConEnlaces texto={perfil.bio} />
+          </p>
         )}
 
         {enlacePerfil && (
@@ -63,7 +68,7 @@ export function PanelAutor({ perfil, eventos }: Props) {
             rel="noopener noreferrer"
             className="boton boton-outline mt-4 h-9 px-3.5 text-xs"
           >
-            Conocer más <span aria-hidden="true">→</span>
+            {perfil.textoEnlace || 'Conocer más'} <span aria-hidden="true">→</span>
           </a>
         )}
       </section>

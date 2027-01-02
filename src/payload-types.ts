@@ -182,6 +182,18 @@ export interface Reflection {
     instagram_facebook?: string | null;
     threads?: string | null;
   };
+  /**
+   * Contenido de «Multiplicar»: reel, carrusel, hilo de X, WhatsApp y audio.
+   */
+  kit?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   status: 'draft' | 'published';
   publishedAt?: string | null;
   updatedAt: string;
@@ -386,6 +398,7 @@ export interface ReflectionsSelect<T extends boolean = true> {
         instagram_facebook?: T;
         threads?: T;
       };
+  kit?: T;
   status?: T;
   publishedAt?: T;
   updatedAt?: T;
@@ -501,13 +514,17 @@ export interface Perfil {
   frase?: string | null;
   bio?: string | null;
   /**
-   * Sube una imagen (se optimiza sola a 512 px y se guarda en la base) o pega una URL https.
+   * Sube una imagen (se optimiza sola a 512 px y se guarda en la base) o pega una URL https. Los enlaces que escribas en la frase y la bio se vuelven clicables.
    */
   foto?: string | null;
   /**
    * URL completa que empiece con https:// (por ejemplo, tu sitio o LinkedIn).
    */
   enlace?: string | null;
+  /**
+   * Texto que se muestra en el botón del enlace (por ejemplo «Conocer más» o «Mi Instagram»).
+   */
+  textoEnlace?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -544,6 +561,7 @@ export interface PerfilSelect<T extends boolean = true> {
   bio?: T;
   foto?: T;
   enlace?: T;
+  textoEnlace?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

@@ -14,7 +14,7 @@ export const ESQUEMA_PULIDO = {
     polished: {
       type: 'string',
       description:
-        'El texto completo corregido y ligeramente pulido, en el mismo idioma, con el mismo markdown y los mismos saltos de párrafo. Sin comentarios, sin comillas alrededor y sin explicaciones.',
+        'El texto completo corregido y ligeramente pulido, en el mismo idioma, con Markdown bien formateado: títulos de sección con ## o ###, listas con - o 1. cuando enumeres ideas, **negritas** en las frases clave y párrafos cortos. Sin comentarios, sin comillas alrededor y sin explicaciones.',
     },
     resumen: {
       type: 'string',
@@ -57,7 +57,8 @@ export const SISTEMA_PULIDO = [
   '',
   'Tareas:',
   '1. Corrige ortografía, gramática y puntuación sin cambiar el sentido.',
-  '2. Embellece ligeramente la fluidez: frases más claras y ritmo más natural, respetando 100 % la voz, el tono, el vocabulario y las ideas del autor. No agregues datos, citas, cifras ni afirmaciones que no estén en el borrador. No lo hagas sonar a plantilla ni a IA. Conserva el idioma original, los saltos de párrafo y el markdown.',
+  '2. Embellece ligeramente la fluidez: frases más claras y ritmo más natural, respetando 100 % la voz, el tono, el vocabulario y las ideas del autor. No agregues datos, citas, cifras ni afirmaciones que no estén en el borrador. No lo hagas sonar a plantilla ni a IA. Conserva el idioma original.',
+  '   Formatea con Markdown limpio y editorial cuando el texto lo permita: titulares de sección con ## o ###, listas con - o 1. para enumeraciones o pasos, **negrita** para ideas clave y párrafos cortos. No fuerces títulos ni listas si el texto es una reflexión corrida; nunca dejes marcas sueltas como ### vacíos.',
   '3. Escribe un resumen de la reflexión en 1 o 2 frases (máximo 200 caracteres), en el mismo idioma y con la misma voz, sin hashtags ni enlaces, para usarlo en la imagen que se comparte en redes.',
   '4. Redacta los copys de redes sociales adaptados al contenido, en el mismo idioma y con la misma voz. No inventes datos, enlaces ni etiquetas.',
   '',

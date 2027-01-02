@@ -37,34 +37,13 @@ export function BotonEditor() {
 
 export function EnlaceEditor() {
   return (
-    <div role="navigation" aria-label="Accesos de Reflexiones" className="reflex-accesos-nav">
-      <p className="reflex-accesos-nav__etiqueta">Reflexiones</p>
+    <div className="reflex-accesos-nav" role="navigation" aria-label="Acceso rápido">
       <a
         href="/escribir"
         title="Escribir y pulir con IA"
         className="reflex-accesos-nav__enlace reflex-accesos-nav__enlace--destacado"
       >
         ✳ Editor con IA
-      </a>
-      <a href="/estadisticas" className="reflex-accesos-nav__enlace">
-        Estadísticas
-      </a>
-      <a
-        href="/campanas"
-        title="Escribir y enviar campañas de correo a los suscriptores"
-        className="reflex-accesos-nav__enlace"
-      >
-        Campañas de correo
-      </a>
-      <a
-        href="/"
-        target="_blank"
-        rel="noreferrer"
-        title="Se abre en una pestaña nueva"
-        className="reflex-accesos-nav__enlace"
-      >
-        Ver sitio ↗
-        <span className="reflex-accesos-sr"> (se abre en una pestaña nueva)</span>
       </a>
     </div>
   )

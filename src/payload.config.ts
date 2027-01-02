@@ -74,7 +74,7 @@ export default buildConfig({
     components: {
       // JRL: el admin de Payload no trae los botones de IA; estos accesos llevan al editor /escribir
       beforeDashboard: ['/vistas/admin/BotonEditor#BotonEditor'],
-      afterNavLinks: ['/vistas/admin/BotonEditor#EnlaceEditor'],
+      beforeNavLinks: ['/vistas/admin/BotonEditor#EnlaceEditor'],
     },
   },
   collections: [Users, Reflections, Subscribers, Visits, Eventos, Campaigns],

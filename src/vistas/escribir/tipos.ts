@@ -1,3 +1,5 @@
+import type { KitRedes } from '@/modelos/kit'
+import { normalizarKit } from '@/modelos/kit'
 import type { CopiasRedes } from '@/modelos/publicacion'
 
 export type { CopiasRedes }
@@ -9,6 +11,8 @@ export interface Reflexion {
   content: string
   /** Resumen corto generado por IA para la imagen de redes. */
   resumen: string
+  /** Kit «Una idea → todo» (reel, carrusel, hilo X, WhatsApp, audio). */
+  kit: KitRedes | null
   status: 'draft' | 'published'
   /** true solo si la versión publicada está al día (sin un borrador posterior pendiente). */
   publicada: boolean
@@ -47,6 +51,7 @@ export function aReflexion(doc: unknown): Reflexion {
     slug: aTexto(d.slug),
     content: aTexto(d.content),
     resumen: aTexto(d.resumen),
+    kit: normalizarKit(d.kit),
     status,
     publicada: status === 'published' && estadoInterno === 'published',
     socialCopies: {

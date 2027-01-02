@@ -76,7 +76,8 @@ const publicarSiCorresponde: CollectionAfterChangeHook = async ({
 
 export const Reflections: CollectionConfig = {
   slug: 'reflections',
-  labels: { singular: 'Reflexión', plural: 'Reflexiones' },
+  // JRL: en el menú del admin se llama «Escribir»; dentro del formulario sigue siendo «Reflexión»
+  labels: { singular: 'Reflexión', plural: 'Escribir' },
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'status', 'publishedAt', 'updatedAt'],
@@ -117,6 +118,16 @@ export const Reflections: CollectionConfig = {
         readOnly: true,
         position: 'sidebar',
         description: 'Se genera solo a partir del título.',
+      },
+    },
+    {
+      name: 'barraMarkdown',
+      type: 'ui',
+      admin: {
+        components: {
+          // JRL: barra de formato Markdown manual sobre el campo de contenido
+          Field: '/vistas/admin/BarraMarkdownEnAdmin#BarraMarkdownEnAdmin',
+        },
       },
     },
     {
@@ -228,6 +239,15 @@ export const Reflections: CollectionConfig = {
           },
         },
       ],
+    },
+    {
+      name: 'kit',
+      type: 'json',
+      label: 'Kit para redes',
+      admin: {
+        hidden: true,
+        description: 'Contenido de «Multiplicar»: reel, carrusel, hilo de X, WhatsApp y audio.',
+      },
     },
     {
       name: 'status',

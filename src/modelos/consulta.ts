@@ -100,6 +100,7 @@ export interface PerfilPublico {
   bio: string
   foto: string
   enlace: string
+  textoEnlace: string
 }
 
 export interface EventoProximo {
@@ -121,6 +122,7 @@ const PERFIL_POR_DEFECTO: PerfilPublico = {
   bio: '',
   foto: '',
   enlace: '',
+  textoEnlace: 'Conocer más',
 }
 
 /** Perfil público del autor; si todavía no se configuró, devuelve valores por defecto. */
@@ -138,6 +140,7 @@ export async function obtenerPerfil(payload: Payload): Promise<PerfilPublico> {
       bio: aTexto(p.bio),
       foto: aTexto(p.foto),
       enlace: aTexto(p.enlace),
+      textoEnlace: aTexto(p.textoEnlace) || 'Conocer más',
     }
   } catch {
     return PERFIL_POR_DEFECTO

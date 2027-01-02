@@ -112,6 +112,25 @@ export function IconoEstadisticas(props: SVGProps<SVGSVGElement>) {
   )
 }
 
+export function IconoMultiplicar(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Base {...props}>
+      <rect x="4" y="4" width="7" height="7" rx="1.5" />
+      <rect x="13" y="4" width="7" height="7" rx="1.5" />
+      <rect x="4" y="13" width="7" height="7" rx="1.5" />
+      <path d="M16.5 13.5v6M13.5 16.5h6" />
+    </Base>
+  )
+}
+
+export function IconoEnfoque(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Base {...props}>
+      <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+    </Base>
+  )
+}
+
 export function IconoCopiar(props: SVGProps<SVGSVGElement>) {
   return (
     <Base {...props}>

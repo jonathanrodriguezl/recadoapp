@@ -36,6 +36,10 @@ export function ImagenRedesEnAdmin() {
   const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [formato, setFormato] = useState<FormatoImagen>(FORMATO_POR_DEFECTO)
   const [fondo, setFondo] = useState<FondoTarjeta>('negro')
+  // JRL: textos propios de la imagen; null = usar los del formulario y el perfil
+  const [tituloEditado, setTituloEditado] = useState<string | null>(null)
+  const [resumenEditado, setResumenEditado] = useState<string | null>(null)
+  const [autorEditado, setAutorEditado] = useState<string | null>(null)
   const [autor, setAutor] = useState('')
   const [autorFoto, setAutorFoto] = useState('')
   const [sitioTitulo, setSitioTitulo] = useState('Reflexiones')
@@ -80,8 +84,12 @@ export function ImagenRedesEnAdmin() {
   const contenido = typeof contenidoCampo.value === 'string' ? contenidoCampo.value : ''
   const slug = typeof slugCampo.value === 'string' ? slugCampo.value : ''
   const resumen = resumenCampoValor.trim() || resumirTexto(contenido, 150)
-  const autorFinal = autor || sitioTitulo || 'Reflexiones'
-  const hayTitulo = Boolean(titulo.trim())
+  const autorBase = autor || sitioTitulo || 'Reflexiones'
+  const tituloFinal = tituloEditado ?? titulo
+  const resumenFinal = resumenEditado ?? resumen
+  const autorFinal = autorEditado ?? autorBase
+  const hayCambios = tituloEditado !== null || resumenEditado !== null || autorEditado !== null
+  const hayTitulo = Boolean(tituloFinal.trim())
 
   const hostname = useMemo(() => {
     const base =
@@ -103,7 +111,7 @@ export function ImagenRedesEnAdmin() {
 
     dibujarTarjeta(
       canvas,
-      { formato, fondo, titulo, resumen, autor: autorFinal, autorFoto, sitioTitulo, hostname },
+      { formato, fondo, titulo: tituloFinal, resumen: resumenFinal, autor: autorFinal, autorFoto, sitioTitulo, hostname },
       control.signal,
     )
       .then(() => {
@@ -121,7 +129,7 @@ export function ImagenRedesEnAdmin() {
       cancelado = true
       control.abort()
     }
-  }, [formato, fondo, titulo, resumen, autorFinal, autorFoto, sitioTitulo, hostname, hayTitulo])
+  }, [formato, fondo, tituloFinal, resumenFinal, autorFinal, autorFoto, sitioTitulo, hostname, hayTitulo])
 
   function descargar() {
     const canvas = canvasRef.current
@@ -134,7 +142,7 @@ export function ImagenRedesEnAdmin() {
       const url = URL.createObjectURL(blob)
       const enlace = document.createElement('a')
       enlace.href = url
-      enlace.download = nombreArchivoImagen(slug || titulo, formato.clave)
+      enlace.download = nombreArchivoImagen(slug || tituloFinal, formato.clave)
       document.body.appendChild(enlace)
       enlace.click()
       enlace.remove()
@@ -161,6 +169,48 @@ export function ImagenRedesEnAdmin() {
         </p>
       ) : (
         <>
+          <div className="reflex-imagen-admin__campos">
+            <label className="reflex-imagen-admin__campo">
+              <span>Título en la imagen</span>
+              <input
+                type="text"
+                value={tituloFinal}
+                onChange={(e) => setTituloEditado(e.target.value)}
+              />
+            </label>
+            <label className="reflex-imagen-admin__campo">
+              <span>Resumen en la imagen</span>
+              <textarea
+                rows={2}
+                value={resumenFinal}
+                onChange={(e) => setResumenEditado(e.target.value)}
+              />
+            </label>
+            <div className="reflex-imagen-admin__campo-fila">
+              <label className="reflex-imagen-admin__campo">
+                <span>Autor en la imagen</span>
+                <input
+                  type="text"
+                  value={autorFinal}
+                  onChange={(e) => setAutorEditado(e.target.value)}
+                />
+              </label>
+              {hayCambios && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTituloEditado(null)
+                    setResumenEditado(null)
+                    setAutorEditado(null)
+                  }}
+                  className="reflex-ia-admin__boton"
+                >
+                  Restaurar
+                </button>
+              )}
+            </div>
+          </div>
+
           <div
             role="group"
             aria-label="Fondo de la imagen"
